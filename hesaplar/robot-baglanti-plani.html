@@ -1,0 +1,1062 @@
+<title>Masa Robotu Bağlantı Planı</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Layout: a bench sheet — one reading column, wide diagrams in their own scroll boxes, wire colours used as the page's only colour system */
+:root {
+  --bg: #F3F5F1;
+  --panel: #FFFFFF;
+  --ink: #18201C;
+  --muted: #56635C;
+  --line: #D6DDD7;
+  --hole: #C3CCC5;
+  --board: #E6ECE2;
+  --accent: #0E6B53;
+  --pos: #D23A2E;
+  --gnd: #2A2F2C;
+  --sig: #D97F00;
+  --i2s: #2D6BD2;
+  --i2c: #1F8E57;
+  --v33: #B0378A;
+  --v5: #7A4CC8;
+  --bt: #0B8FA6;
+  --ok: #1E7F49;
+  --ok-bg: #E2F2E8;
+  --warn: #9A6212;
+  --warn-bg: #FBEFD9;
+  --rule: #2856A8;
+  --rule-bg: #E3ECFA;
+  --font-head: "Barlow Semi Condensed", "Arial Narrow", Arial, sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101412; --panel: #171D1A; --ink: #E5ECE7; --muted: #9AA8A0; --line: #2B3430;
+    --hole: #3A4640; --board: #1B2420; --accent: #43C29A;
+    --pos: #FF6B5E; --gnd: #B8C2BC; --sig: #FFB23F; --i2s: #6FA0FF; --i2c: #4CD08A; --v33: #E07CC4; --v5: #A988F0; --bt: #3CC7DE;
+    --ok: #5BD394; --ok-bg: #15301F; --warn: #F2B84B; --warn-bg: #3A2D12; --rule: #8AB2FF; --rule-bg: #172540;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101412; --panel: #171D1A; --ink: #E5ECE7; --muted: #9AA8A0; --line: #2B3430;
+  --hole: #3A4640; --board: #1B2420; --accent: #43C29A;
+  --pos: #FF6B5E; --gnd: #B8C2BC; --sig: #FFB23F; --i2s: #6FA0FF; --i2c: #4CD08A; --v33: #E07CC4; --v5: #A988F0; --bt: #3CC7DE;
+  --ok: #5BD394; --ok-bg: #15301F; --warn: #F2B84B; --warn-bg: #3A2D12; --rule: #8AB2FF; --rule-bg: #172540;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 16px/1.55 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+}
+.wrap { max-width: 1000px; margin: 0 auto; display: grid; gap: 44px; }
+.wrap > * { min-width: 0; }
+h1, h2, h3 { font-family: var(--font-head); text-wrap: balance; margin: 0; line-height: 1.1; }
+h1 { font-size: clamp(32px, 6vw, 48px); font-weight: 700; letter-spacing: 0.2px; }
+h2 { font-size: 28px; font-weight: 700; }
+h3 { font-size: 20px; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent); }
+header { display: grid; gap: 12px; }
+.lead { color: var(--muted); font-size: 18px; }
+.draft { display: inline-flex; align-items: center; gap: 8px; font: 600 12px/1 var(--font-mono); letter-spacing: 0.8px; text-transform: uppercase; color: var(--warn); background: var(--warn-bg); border-radius: 4px; padding: 6px 9px; width: fit-content; }
+section { display: grid; gap: 16px; min-width: 0; }
+.sub { color: var(--muted); }
+
+.strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.stat { background: var(--panel); padding: 14px 16px; display: grid; gap: 4px; }
+.stat b { font: 700 26px/1.1 var(--font-head); font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: 14px; }
+.stat i { font-style: normal; font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.8px; }
+.ok-t { color: var(--ok); } .warn-t { color: var(--warn); }
+
+.diagram { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+.diagram svg { display: block; width: 100%; min-width: 680px; height: auto; }
+svg .blk { fill: var(--panel); stroke: var(--muted); stroke-width: 1.5; }
+svg .blk-hi { fill: var(--panel); stroke: var(--accent); stroke-width: 2; }
+svg .bt { fill: var(--ink); font: 600 14px var(--font-body); }
+svg .bs { fill: var(--muted); font: 400 12px var(--font-body); }
+svg .lb { fill: var(--muted); font: 600 11px var(--font-mono); }
+svg .w { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+svg .w-pos { stroke: var(--pos); } svg .w-gnd { stroke: var(--gnd); } svg .w-sig { stroke: var(--sig); }
+svg .w-5 { stroke: var(--v5); } svg .w-33 { stroke: var(--v33); }
+svg .w-air { stroke: var(--bt); stroke-dasharray: 7 6; }
+svg .rail-pos { stroke: var(--pos); stroke-width: 6; stroke-linecap: round; }
+svg .rail-gnd { stroke: var(--gnd); stroke-width: 6; stroke-linecap: round; }
+svg .board { fill: var(--board); stroke: var(--line); stroke-width: 1.5; }
+svg .hole { fill: var(--hole); }
+svg .pin-s { fill: var(--sig); } svg .pin-p { fill: var(--pos); } svg .pin-g { fill: var(--gnd); }
+svg .hdr { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+svg .cap { fill: var(--panel); stroke: var(--muted); stroke-width: 1.5; }
+svg .arrow { fill: var(--v5); }
+svg .arrow-bt { fill: var(--bt); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.sw { width: 18px; height: 4px; border-radius: 2px; display: inline-block; }
+
+.pins { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; align-items: start; }
+@media (max-width: 760px) { .pins { grid-template-columns: 1fr; } }
+.pins > * { min-width: 0; }
+.hdrlist { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow: hidden; }
+.hdrlist li { display: grid; grid-template-columns: 46px 74px 14px 1fr; gap: 10px; align-items: center; padding: 6px 12px; border-top: 1px solid var(--line); font-size: 15px; }
+.hdrlist li:first-child { border-top: 0; }
+.hdrlist .n { font: 600 12px var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.hdrlist .g { font: 600 13px var(--font-mono); }
+.dot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--line); }
+.hdrlist li.free { color: var(--muted); }
+.hdrlist li.keep { color: var(--warn); }
+.hdrcap { font: 600 12px var(--font-mono); text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 8px; }
+.side { display: grid; gap: 16px; min-width: 0; }
+.note { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 8px; font-size: 15px; }
+.note ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 15px; }
+th, td { text-align: left; padding: 8px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+thead th { border-top: 0; font: 600 12px var(--font-mono); text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); background: var(--bg); }
+tbody th { font-weight: 700; font-family: var(--font-head); font-size: 17px; background: var(--bg); padding-top: 12px; }
+td.m { font-family: var(--font-mono); font-size: 13px; white-space: nowrap; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wire { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.wire .sw { width: 14px; }
+.mk { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.6px; padding: 4px 6px; border-radius: 4px; white-space: nowrap; display: inline-block; }
+.mk.ok { color: var(--ok); background: var(--ok-bg); }
+.mk.warn { color: var(--warn); background: var(--warn-bg); }
+tfoot td { font-weight: 700; border-top: 2px solid var(--ink); }
+
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.checks li { display: grid; grid-template-columns: 78px 1fr; gap: 12px; align-items: start; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+.chip { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.8px; padding: 6px 8px; border-radius: 4px; text-align: center; margin-top: 2px; }
+.chip.ok { color: var(--ok); background: var(--ok-bg); }
+.chip.warn { color: var(--warn); background: var(--warn-bg); }
+.chip.rule { color: var(--rule); background: var(--rule-bg); }
+.checks b { font-weight: 700; }
+
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+@media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+.two > * { min-width: 0; }
+.bars { display: grid; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+.bar { display: grid; gap: 5px; }
+.bar .lab { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.bar .lab b { font-variant-numeric: tabular-nums; font-family: var(--font-mono); font-size: 13px; white-space: nowrap; }
+.track { position: relative; height: 12px; background: var(--bg); border-radius: 3px; }
+.fill { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
+.fill.need { background: var(--pos); }
+.fill.have { background: var(--ok); }
+.fill.otto { background: var(--muted); }
+.fill.cur { background: var(--sig); }
+.fill.soft { opacity: 0.45; }
+.limit { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--ink); }
+.scale { display: flex; justify-content: space-between; font: 400 11px var(--font-mono); color: var(--muted); }
+.wt td:last-child, .wt th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.wt table { min-width: 0; }
+.verdict { border-left: 4px solid var(--warn); background: var(--warn-bg); padding: 12px 16px; border-radius: 0 8px 8px 0; display: grid; gap: 6px; }
+.verdict b { font-family: var(--font-head); font-size: 20px; }
+.verdict.okv { border-left-color: var(--ok); background: var(--ok-bg); }
+
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 10px; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start; }
+.steps li::before { content: counter(s); font: 700 18px/36px var(--font-head); text-align: center; width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--accent); color: var(--accent); }
+.steps h3 { font-size: 18px; margin-bottom: 2px; }
+.steps p { color: var(--muted); font-size: 15px; }
+footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 14px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<main class="wrap">
+  <header>
+    <p class="eyebrow">ESP32-S3 · iki ayaklı masa robotu · basılacak gövde</p>
+    <h1>Masa Robotu Bağlantı Planı</h1>
+    <p class="lead">Her şey baştan kontrol edildi: sepetlerdeki parçalar, parça sayfalarındaki değerler, pinler, güç, akım ve yürüyüş. Gövde de çizildi ve dilimlendi; sayılar artık çizilen gerçek parçalardan. Parçalar gelince ölçüp kesinleştireceğim.</p>
+    <span class="draft">Taslak · değerlerin bir kısmı tahmin</span>
+  </header>
+
+  <section aria-label="Özet">
+    <div class="strip">
+      <div class="stat"><i class="ok-t">yetiyor</i><b>18 / 24</b><span>kullanılan / güvenli pin</span></div>
+      <div class="stat"><i class="warn-t">yedek yok</i><b>40 / 40</b><span>dişi-dişi kablo</span></div>
+      <div class="stat"><i class="ok-t">çizimden</i><b>≈215 g</b><span>robotun ağırlığı (200–240)</span></div>
+      <div class="stat"><i class="ok-t">simülasyonla</i><b>2,2×</b><span>bilek servosu payı, normal yürüyüş</span></div>
+      <div class="stat"><i class="warn-t">kural gerekiyor</i><b>≈2,8 / 3 A</b><span>servolar birden kalkarsa / pil koruması</span></div>
+    </div>
+  </section>
+
+  <section id="degisenler">
+    <h2>Gövde çizilince neler değişti</h2>
+    <p class="sub">19 Kasım: gövde, kapak, bacaklar ve ayaklar 3 boyutlu çizildi, servolar ve kartlarla tek tek çarpıştırılarak kontrol edildi, Slicer'ın kendi dilimleyicisiyle dilimlendi. Ayrıntılar ve 3 boyutlu model: <a href="#">Masa Robotu Prototipi</a>.</p>
+    <ul class="checks">
+      <li><span class="chip ok">Tamam</span><span><b>Basılacak dosyalar hazır.</b> Önce ≈18 dakikalık deneme parçası (servo yuvası, kol yuvası, anahtar ve USB delikleri, mikrofon halkası, ekran penceresi), sonra bütün parçalar tek tablada 1 saat 58 dakika, 47 g. Destek gerekmiyor. Dosyalar <code>masa-robotu\govde</code> klasöründe.</span></li>
+      <li><span class="chip warn">Dikkat</span><span><b>Servo ölçüleri üreticiye göre değişiyor.</b> MG90S'in kulak yüksekliği ve kol ölçüleri yayınlanmıyor, kaynaklar birbirini tutmuyor. Yuvalar 0,3 mm boşluklu, kol yuvalarının uçları açık; kollar yapıştırılacak. Kol mesafesinin 6,5–12 mm arası her değeri denendi, hiçbirinde çarpışma yok.</span></li>
+      <li><span class="chip ok">Düzeltme</span><span><b>Kalça milleri 4 mm arkaya, 1,4 mm dışa alındı (±19,4, ortadan 6 mm arkada).</b> Eski yerde kalça servosunun ön kulağı ön alt pahın içine giriyordu. Ayaklar yerinde kaldı, denge değişmedi.</span></li>
+      <li><span class="chip ok">Düzeltme</span><span><b>Gövde 3 mm yükseldi, boy panel dahil ≈113 mm.</b> Bacağın içindeki bilek servosunun kulağına ve kalça kolunun altına yer gerekti. Bilek ekseni 15,5 mm'de.</span></li>
+      <li><span class="chip ok">Tamam</span><span><b>Ağırlık çizimden ≈215 g, yürüme payı 2,2×.</b> Basılan parçalar eski tahminden hafif çıktı (gövde ve kapak ≈35 g). Ağırlığı 0,4 sn'de aktarınca pay 2,22× (pil azken 1,91×), yana yatış 23°.</span></li>
+      <li><span class="chip rule">Kural</span><span><b>Kalçalar ters yöne dönerken sınır var.</b> Ayak uçları içe 17°'de, dışa 29°'da birbirine değiyor; yazılım 15° ve 27°'de duracak. Aynı yöne dönüşte sınır yok, bilek 40°'ye kadar serbest.</span></li>
+      <li><span class="chip ok">Düzeltme</span><span><b>Dokunma sensörü sağ duvarın ortasına indi.</b> Şarj USB-C'sinin penceresi eski yerine denk geliyordu. Dışta oyuk bir halka nereye dokunulacağını gösteriyor. Pinler aynı.</span></li>
+      <li><span class="chip ok">Tamam</span><span><b>ESP32 kapağın altına yapışıyor.</b> Modülün metal kapağına çift taraflı köpük bant; USB ucu sağ duvarın üstündeki çentiğe gelir. Kartın boyu kaynaklara göre 63,5–70 mm, çentik hepsine uyuyor.</span></li>
+      <li><span class="chip ok">Tamam</span><span><b>Kenar sensörü biraz yükseldi.</b> Masadan ≈54 mm yukarıda, ayak ucunun 54 mm önünü görüyor. Düz masada ≈77 mm okur, eşik 105 mm.</span></li>
+      <li><span class="chip warn">Dikkat</span><span><b>Şarj modülü ısınıyor.</b> 1 A şarjda 1–1,8 W ısı çıkarır. Çipli yüzü içe bakıyor, arka duvardan 3,5 mm uzakta iki dikmeye dayalı, arkasında 4 havalandırma yarığı, pilin 5 mm üstünde.</span></li>
+      <li><span class="chip warn">Dikkat</span><span><b>Güneşte panel ısınır.</b> Cam arkasında güneş alan panel çevresinden ≈20–25 °C daha sıcak olur. Panel 4 küçük ayak üstünde, kapaktan 3 mm yukarıda. Yazın öğlen güneşinde saatlerce bırakılmamalı: LiPo 45 °C'nin üstünde şarj edilmemeli.</span></li>
+      <li><span class="chip rule">Kural</span><span><b>Servolar aynı anda kalkmaz.</b> Dördü birden harekete başlarsa birkaç milisaniye ≈2,8 A çekiliyor; pil koruması 3 A'de keser. Yazılım servoları 20 ms arayla başlatacak, yürürken ses kısık olacak.</span></li>
+      <li><span class="chip rule">Kural</span><span><b>Dönüşte ayak kaymasın.</b> Tek ayak üstünde dönerken PLA taban masada sınıra yakın (1,4×). Ayak altına kaydırmaz bant yapıştırılınca pay 2,8× olur; ya da dönüş 0,5 sn'den hızlı yapılmaz.</span></li>
+      <li><span class="chip ok">Tamam</span><span><b>Sepette değişiklik gerekmedi.</b> Vida da gerekmiyor: servoların kendi vidaları yetiyor.</span></li>
+    </ul>
+  </section>
+
+<section id="parcalar">
+    <h2>Aldıklarımız</h2>
+    <p class="sub">İki sepet de Opera'da duruyor, sipariş verilmedi. Fiyatlar KDV dahil, iki mağazada da kargo ücretsiz. "Kontrol" sütunu ürün sayfasında doğruladığım ya da sayfada bulamadığım bilgiyi gösteriyor.</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Parça</th><th>Görevi</th><th>Kontrol</th><th style="text-align:right">Fiyat</th></tr></thead>
+        <tbody>
+          <tr><th colspan="4">Robiz · 7 kalem</th></tr>
+          <tr><td>ESP32-S3-DevKitC-1 N16R8</td><td>Robotun beyni</td><td><span class="mk ok">8 MB PSRAM, pinler lehimli</span></td><td class="num">660,00 TL</td></tr>
+          <tr><td>INMP441 mikrofon</td><td>Dinlemek</td><td><span class="mk ok">3,3 V</span> <span class="mk warn">pinler lehimsiz</span></td><td class="num">150,00 TL</td></tr>
+          <tr><td>MAX98357 amfi</td><td>Konuşmak</td><td><span class="mk ok">2,5–5,5 V</span> <span class="mk warn">pinler lehimsiz</span></td><td class="num">168,00 TL</td></tr>
+          <tr><td>Hoparlör 1,5 W, 8 Ω, 20×30 mm</td><td>Ses çıkışı</td><td><span class="mk ok">10 cm kablolu</span></td><td class="num">36,00 TL</td></tr>
+          <tr><td>TP4056 Type-C, korumalı</td><td>Şarj ve pil koruması</td><td><span class="mk ok">3 A ve 2,5 V'ta keser, 1 A şarj</span></td><td class="num">24,00 TL</td></tr>
+          <tr><td>Kablo soyma aparatı</td><td>Alet</td><td></td><td class="num">18,00 TL</td></tr>
+          <tr><td>TowerPro SG90</td><td>Yedek servo</td><td><span class="mk ok">1,6–1,8 kg·cm (4,8 V)</span></td><td class="num">111,00 TL</td></tr>
+          <tr><th colspan="4">Robotistan · 16 kalem</th></tr>
+          <tr><td>MG90S servo × 4</td><td>2 bacakta kalça ve bilek</td><td><span class="mk ok">2 kg·cm (4,8 V), son dişli metal</span> <span class="mk warn">ağırlık yazmıyor</span></td><td class="num">510,68 TL</td></tr>
+          <tr><td>Tinylab LiPo 950 mAh 40C</td><td>Pil</td><td><span class="mk ok">28,45 g, 65×35×7 mm</span> <span class="mk warn">fiş tipi yazmıyor</span></td><td class="num">340,05 TL</td></tr>
+          <tr><td>Güneş paneli 4,2 V 100 mA</td><td>Güneşle şarj</td><td><span class="mk ok">66×66 mm</span></td><td class="num">120,49 TL</td></tr>
+          <tr><td>5 V 1200 mA yükseltici</td><td>ESP32'yi beslemek</td><td><span class="mk ok">giriş 2–5 V, sabit 5 V</span></td><td class="num">85,93 TL</td></tr>
+          <tr><td>0,96" OLED, I2C, beyaz</td><td>Yüz</td><td><span class="mk ok">3,3–5 V, SSD1306</span></td><td class="num">190,28 TL</td></tr>
+          <tr><td>1000 µF 10 V kondansatör</td><td>Servo ani akımı</td><td><span class="mk ok">pil en fazla 4,2 V</span></td><td class="num">2,88 TL</td></tr>
+          <tr><td>JST-PH 2.0 erkek fiş kablosu</td><td>Pili takıp çıkarmak</td><td><span class="mk warn">pilin fişiyle uyumu gelince bakılacak</span></td><td class="num">6,75 TL</td></tr>
+          <tr><td>IC139 anahtar</td><td>Ana açma-kapama</td><td><span class="mk warn">akım değeri yazmıyor</span></td><td class="num">32,10 TL</td></tr>
+          <tr><td>7×7 mm anahtar</td><td>Güneş paneli açma-kapama</td><td><span class="mk ok">panel sadece 0,1 A</span></td><td class="num">10,31 TL</td></tr>
+          <tr><td>Lehim teli Sn60/Pb40, 100 g</td><td>Alet</td><td></td><td class="num">441,94 TL</td></tr>
+          <tr><td>10 cm dişi-dişi kablo, 40'lı</td><td>Takılıp çıkan bağlantılar</td><td><span class="mk ok">38 tanesi kullanılacak</span></td><td class="num">50,95 TL</td></tr>
+          <tr><td>1×40 erkek pin header</td><td>Plaketteki soketler</td><td><span class="mk ok">24 pin kullanılacak</span></td><td class="num">8,04 TL</td></tr>
+          <tr><td>ESP32 WROOM 32D</td><td>PS4 kolu köprüsü (masada)</td><td><span class="mk ok">klasik Bluetooth var</span> <span class="mk warn">micro-USB</span></td><td class="num">465,88 TL</td></tr>
+          <tr><td>VL53L0X lazer mesafe sensörü</td><td>Masa kenarını görmek</td><td><span class="mk ok">3–5 V, PWM çıkışı, 25×15,6 mm</span> <span class="mk warn">pinler lehimsiz</span></td><td class="num">429,66 TL</td></tr>
+          <tr><td>MPU6050 hareket sensörü</td><td>Düşmeyi ve dengeyi ölçmek</td><td><span class="mk ok">3–5 V, I2C</span> <span class="mk warn">pinler büyük ihtimalle lehimsiz</span></td><td class="num">122,76 TL</td></tr>
+          <tr><td>TTP223 dokunma sensörü</td><td>Okşayınca tepki, dokununca dur</td><td><span class="mk ok">2–5,5 V, 29×16 mm</span></td><td class="num">57,08 TL</td></tr>
+        </tbody>
+        <tfoot><tr><td colspan="3">Toplam (Robiz 1.167,00 + Robotistan 2.875,78)</td><td class="num">4.042,78 TL</td></tr></tfoot>
+      </table>
+    </div>
+    <div class="note">
+      <h3>Sepette olmayan ama gereken</h3>
+      <ul>
+        <li><b>Evde var:</b> pertinaks (2,2×3,4 cm'lik parça yeter), havya, USB-C veri kablosu, telefon şarj aleti.</li>
+        <li><b>Evde olmalı:</b> micro-USB veri kablosu (köprü kart için), izole bant, sıcak silikon ya da Japon yapıştırıcı (servo kolları için), çift taraflı köpük bant (ESP32 için), ayak altı için kaydırmaz bant.</li>
+        <li><b>Vida gerekmiyor:</b> kalça servoları ve bilek servolarının üst kulağı servoların kendi vidalarıyla tutturuluyor.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="guc">
+    <h2>Güç nasıl dağılıyor</h2>
+    <p class="sub">Pil, şarj ve koruma kartından geçip ana anahtara, oradan plakete gider. Servolar ve amfi gücü doğrudan plaketten alır. ESP32 5 V modülünden beslenir, mikrofon ve ekran da ESP32'nin 3,3 V çıkışından.</p>
+    <div class="diagram">
+      <svg viewBox="0 0 900 470" role="img" aria-label="Güç şeması: USB-C ve güneş paneli şarj modülüne, pil şarj modülüne, şarj modülü ana anahtara ve plakete, plaket servolara, amfiye, kondansatöre ve 5 V modülüne, 5 V modülü ESP32'ye, ESP32 mikrofon ve ekrana bağlanıyor">
+        <rect class="blk" x="20" y="20" width="170" height="56" rx="6"/>
+        <text class="bt" x="34" y="44">USB-C şarj</text>
+        <text class="bs" x="34" y="63">telefon şarj aleti, 5 V</text>
+        <rect class="blk" x="20" y="100" width="170" height="56" rx="6"/>
+        <text class="bt" x="34" y="124">Güneş paneli</text>
+        <text class="bs" x="34" y="143">4,2 V · 66×66 mm</text>
+        <rect class="blk" x="220" y="100" width="130" height="56" rx="6"/>
+        <text class="bt" x="234" y="124">Panel anahtarı</text>
+        <text class="bs" x="234" y="143">USB takılıyken kapalı</text>
+        <rect class="blk-hi" x="390" y="20" width="190" height="136" rx="6"/>
+        <text class="bt" x="404" y="44">TP4056 Type-C</text>
+        <text class="bs" x="404" y="63">şarj + pil koruması</text>
+        <text class="bs" x="404" y="80">3 A ve 2,5 V'ta keser</text>
+        <text class="lb" x="384" y="40" text-anchor="end">giriş</text>
+        <text class="lb" x="384" y="120" text-anchor="end">giriş</text>
+        <text class="lb" x="535" y="92">OUT+</text>
+        <text class="lb" x="535" y="144">OUT−</text>
+        <text class="lb" x="497" y="150">B+ B−</text>
+        <rect class="blk" x="390" y="190" width="190" height="56" rx="6"/>
+        <text class="bt" x="404" y="214">LiPo 950 mAh</text>
+        <text class="bs" x="404" y="233">3,0–4,2 V · JST fiş</text>
+        <rect class="blk" x="620" y="60" width="130" height="56" rx="6"/>
+        <text class="bt" x="634" y="84">Ana anahtar</text>
+        <text class="bs" x="634" y="103">IC139</text>
+        <rect class="blk-hi" x="780" y="20" width="100" height="226" rx="6"/>
+        <text class="bt" x="794" y="44">Plaket</text>
+        <text class="bs" x="794" y="63">+ ray</text>
+        <text class="bs" x="794" y="80">− ray</text>
+        <text class="bs" x="794" y="110">evdeki</text>
+        <text class="bs" x="794" y="127">pertinaks</text>
+        <path class="w w-5" d="M190 48 H390"/>
+        <text class="lb" x="270" y="40">5 V</text>
+        <path class="w w-pos" d="M190 128 H220"/>
+        <path class="w w-pos" d="M350 128 H390"/>
+        <path class="w w-pos" d="M485 156 V190"/>
+        <path class="w w-pos" d="M580 88 H620"/>
+        <path class="w w-pos" d="M750 88 H780"/>
+        <path class="w w-gnd" d="M580 140 H780"/>
+        <text class="lb" x="640" y="160">eksi hattı (OUT−)</text>
+        <path class="w w-pos" d="M830 246 V280 H90 V300"/>
+        <path class="w w-pos" d="M250 280 V300"/>
+        <path class="w w-pos" d="M405 280 V300"/>
+        <path class="w w-pos" d="M565 280 V300"/>
+        <text class="lb" x="600" y="272">pil gerilimi 3,0–4,2 V</text>
+        <rect class="blk" x="20" y="300" width="140" height="56" rx="6"/>
+        <text class="bt" x="34" y="324">4 × servo</text>
+        <text class="bs" x="34" y="343">doğrudan pilden</text>
+        <rect class="blk" x="180" y="300" width="140" height="56" rx="6"/>
+        <text class="bt" x="194" y="324">Amfi MAX98357</text>
+        <text class="bs" x="194" y="343">→ hoparlör 1,5 W</text>
+        <rect class="blk" x="340" y="300" width="130" height="56" rx="6"/>
+        <text class="bt" x="354" y="324">1000 µF</text>
+        <text class="bs" x="354" y="343">servoların yanında</text>
+        <rect class="blk" x="490" y="300" width="150" height="56" rx="6"/>
+        <text class="bt" x="504" y="324">5 V modülü</text>
+        <text class="bs" x="504" y="343">2–5 V → 5 V, 1,2 A</text>
+        <path class="w w-5" d="M640 328 H672"/>
+        <path class="arrow" d="M680 328 L670 322 L670 334 Z"/>
+        <rect class="blk-hi" x="680" y="300" width="200" height="56" rx="6"/>
+        <text class="bt" x="694" y="324">ESP32-S3</text>
+        <text class="bs" x="694" y="343">5V pini · kendi 3,3 V çıkışı</text>
+        <path class="w w-33" d="M780 356 V410"/>
+        <path class="w w-33" d="M780 383 H530 V410"/>
+        <text class="lb" x="600" y="376">3,3 V</text>
+        <rect class="blk" x="430" y="410" width="200" height="46" rx="6"/>
+        <text class="bt" x="444" y="431">Mikrofon INMP441</text>
+        <text class="bs" x="444" y="448">sadece 3,3 V</text>
+        <rect class="blk" x="680" y="410" width="200" height="46" rx="6"/>
+        <text class="bt" x="694" y="431">Ekran OLED</text>
+        <text class="bs" x="694" y="448">3,3 V</text>
+      </svg>
+    </div>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--pos)"></i>pil artısı (3,0–4,2 V)</span>
+      <span><i class="sw" style="background:var(--gnd)"></i>eksi (ortak toprak)</span>
+      <span><i class="sw" style="background:var(--v5)"></i>5 V</span>
+      <span><i class="sw" style="background:var(--v33)"></i>3,3 V</span>
+    </div>
+    <p class="sub">Şema sade kalsın diye blokların eksileri tek tek çizilmedi: hepsinin eksisi plaketin − rayına, yani TP4056'nın OUT− ucuna gider.</p>
+  </section>
+
+  <section id="pinler">
+    <h2>ESP32 pinleri</h2>
+    <p class="sub">Arka sıra (J1) mikrofon, amfi, hareket ve dokunma sensörü, servolar ve 5 V girişi için. Ön sıradan (J3) ekranın iki pini, kenar sensörü ve üç GND kullanılıyor; ön duvardaki parçalara yakın olduğu için kablolar kısa kalıyor. Sıralama Robiz'in ürün sayfasındaki pin tablosuyla karşılaştırıldı.</p>
+    <div class="pins">
+      <div>
+        <p class="hdrcap">J1 tarafı · USB soketleri aşağıda</p>
+        <ul class="hdrlist">
+          <li><span class="n">J1-1</span><span class="g">3V3</span><i class="dot" style="background:var(--v33)"></i><span>Plaketteki 3,3 V rayı (mikrofon, kenar sensörü)</span></li>
+          <li><span class="n">J1-2</span><span class="g">3V3</span><i class="dot" style="background:var(--v33)"></i><span>Ekran VCC</span></li>
+          <li class="free"><span class="n">J1-3</span><span class="g">RST</span><i class="dot"></i><span>boş</span></li>
+          <li><span class="n">J1-4</span><span class="g">GPIO4</span><i class="dot" style="background:var(--i2s)"></i><span>Mikrofon SCK</span></li>
+          <li><span class="n">J1-5</span><span class="g">GPIO5</span><i class="dot" style="background:var(--i2s)"></i><span>Mikrofon WS</span></li>
+          <li><span class="n">J1-6</span><span class="g">GPIO6</span><i class="dot" style="background:var(--i2s)"></i><span>Mikrofon SD</span></li>
+          <li><span class="n">J1-7</span><span class="g">GPIO7</span><i class="dot" style="background:var(--i2s)"></i><span>Amfi DIN</span></li>
+          <li><span class="n">J1-8</span><span class="g">GPIO15</span><i class="dot" style="background:var(--i2s)"></i><span>Amfi BCLK</span></li>
+          <li><span class="n">J1-9</span><span class="g">GPIO16</span><i class="dot" style="background:var(--i2s)"></i><span>Amfi LRC</span></li>
+          <li><span class="n">J1-10</span><span class="g">GPIO17</span><i class="dot" style="background:var(--i2c)"></i><span>Hareket sensörü SDA</span></li>
+          <li><span class="n">J1-11</span><span class="g">GPIO18</span><i class="dot" style="background:var(--i2c)"></i><span>Hareket sensörü SCL</span></li>
+          <li><span class="n">J1-12</span><span class="g">GPIO8</span><i class="dot" style="background:var(--bt)"></i><span>Dokunma sensörü çıkışı</span></li>
+          <li class="keep"><span class="n">J1-13</span><span class="g">GPIO3</span><i class="dot"></i><span>boş bırak (açılış pini)</span></li>
+          <li class="keep"><span class="n">J1-14</span><span class="g">GPIO46</span><i class="dot"></i><span>boş bırak (açılış pini)</span></li>
+          <li><span class="n">J1-15</span><span class="g">GPIO9</span><i class="dot" style="background:var(--v33)"></i><span>Dokunma sensörü gücü (pin açık)</span></li>
+          <li><span class="n">J1-16</span><span class="g">GPIO10</span><i class="dot" style="background:var(--sig)"></i><span>Servo 1 · sol kalça</span></li>
+          <li><span class="n">J1-17</span><span class="g">GPIO11</span><i class="dot" style="background:var(--sig)"></i><span>Servo 2 · sağ kalça</span></li>
+          <li><span class="n">J1-18</span><span class="g">GPIO12</span><i class="dot" style="background:var(--sig)"></i><span>Servo 3 · sol ayak</span></li>
+          <li><span class="n">J1-19</span><span class="g">GPIO13</span><i class="dot" style="background:var(--sig)"></i><span>Servo 4 · sağ ayak</span></li>
+          <li class="free"><span class="n">J1-20</span><span class="g">GPIO14</span><i class="dot"></i><span>boş</span></li>
+          <li><span class="n">J1-21</span><span class="g">5V</span><i class="dot" style="background:var(--v5)"></i><span>5 V modülü çıkışı (+)</span></li>
+          <li><span class="n">J1-22</span><span class="g">GND</span><i class="dot" style="background:var(--gnd)"></i><span>5 V modülü çıkışı (−)</span></li>
+        </ul>
+      </div>
+      <div class="side">
+        <div>
+          <p class="hdrcap">J3 tarafı · kullanılanlar</p>
+          <ul class="hdrlist">
+            <li><span class="n">J3-1</span><span class="g">GND</span><i class="dot" style="background:var(--gnd)"></i><span>Mikrofon GND</span></li>
+            <li><span class="n">J3-6</span><span class="g">GPIO42</span><i class="dot" style="background:var(--i2c)"></i><span>Ekran SCL</span></li>
+            <li><span class="n">J3-7</span><span class="g">GPIO41</span><i class="dot" style="background:var(--i2c)"></i><span>Ekran SDA</span></li>
+            <li><span class="n">J3-8</span><span class="g">GPIO40</span><i class="dot" style="background:var(--i2c)"></i><span>Kenar sensörü SCL</span></li>
+            <li><span class="n">J3-9</span><span class="g">GPIO39</span><i class="dot" style="background:var(--i2c)"></i><span>Kenar sensörü SDA</span></li>
+            <li><span class="n">J3-21</span><span class="g">GND</span><i class="dot" style="background:var(--gnd)"></i><span>Dokunma sensörü GND</span></li>
+            <li><span class="n">J3-22</span><span class="g">GND</span><i class="dot" style="background:var(--gnd)"></i><span>Ekran GND</span></li>
+          </ul>
+        </div>
+        <div class="note">
+          <h3>Dokunulmayacak pinler</h3>
+          <ul>
+            <li><b>0, 3, 45, 46:</b> açılış pinleri, bağlanırsa kart açılmayabilir.</li>
+            <li><b>19, 20:</b> kartın ikinci USB soketi.</li>
+            <li><b>35, 36, 37:</b> 8 MB PSRAM bunları kullanıyor.</li>
+            <li><b>43, 44:</b> programlama için seri port.</li>
+            <li><b>48:</b> kartın üstündeki renkli LED.</li>
+            <li><b>Boş kalan güvenli pinler:</b> 1, 2, 14, 21, 38, 47.</li>
+          </ul>
+        </div>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--i2s)"></i>ses (I2S)</span>
+          <span><i class="sw" style="background:var(--i2c)"></i>ekran ve hareket (I2C)</span>
+          <span><i class="sw" style="background:var(--sig)"></i>servo sinyali</span>
+          <span><i class="sw" style="background:var(--bt)"></i>sensör sinyali</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<section id="baglanti">
+    <h2>Ne nereye takılıyor</h2>
+    <p class="sub">"Kablo" sütunu: <b>dişi-dişi</b> takılıp çıkar, <b>lehim</b> bir kez lehimlenir.</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Parçanın pini</th><th>Nereye</th><th>Kablo</th><th>Not</th></tr></thead>
+        <tbody>
+          <tr><th colspan="4">Mikrofon INMP441</th></tr>
+          <tr><td class="m">VDD</td><td>Plaketteki 3,3 V rayı (K8)</td><td><span class="wire"><i class="sw" style="background:var(--v33)"></i>dişi-dişi</span></td><td>Sadece 3,3 V. 5 V verilirse bozulur. Ray ESP32'nin 3V3 pininden (J1-1) beslenir.</td></tr>
+          <tr><td class="m">GND</td><td>ESP32 GND (J3-1)</td><td><span class="wire"><i class="sw" style="background:var(--gnd)"></i>dişi-dişi</span></td><td></td></tr>
+          <tr><td class="m">L/R</td><td>Mikrofonun kendi GND pini</td><td><span class="wire"><i class="sw" style="background:var(--gnd)"></i>kısa tel, lehim</span></td><td>Boş kalırsa ses gelmez. Kondansatörün kesilen bacağı bu iş için yeter.</td></tr>
+          <tr><td class="m">SCK · WS · SD</td><td>GPIO4 · GPIO5 · GPIO6</td><td><span class="wire"><i class="sw" style="background:var(--i2s)"></i>dişi-dişi ×3</span></td><td>Önce mikrofonun 6 pinini çipin olduğu yüze lehimle; ses deliği olan düz yüz duvara bakacak.</td></tr>
+          <tr><th colspan="4">Amfi MAX98357 ve hoparlör</th></tr>
+          <tr><td class="m">DIN · BCLK · LRC</td><td>GPIO7 · GPIO15 · GPIO16</td><td><span class="wire"><i class="sw" style="background:var(--i2s)"></i>dişi-dişi ×3</span></td><td>Önce amfinin 7 pinini lehimle.</td></tr>
+          <tr><td class="m">Vin · GND</td><td>Plaketteki amfi gücü pinleri</td><td><span class="wire"><i class="sw" style="background:var(--pos)"></i>dişi-dişi ×2</span></td><td>Güç pilden gelir, ESP32'den değil.</td></tr>
+          <tr><td class="m">GAIN · SD</td><td>boş</td><td>—</td><td>Kazanç 9 dB. SD boşken amfi pil geriliminde de iki kanalı karıştırıp çalar.</td></tr>
+          <tr><td class="m">Hoparlör + / −</td><td>Amfinin klemensi</td><td><span class="wire"><i class="sw" style="background:var(--muted)"></i>lehim</span></td><td>Klemens lehimsiz geliyor.</td></tr>
+          <tr><th colspan="4">Ekran OLED · pin sırası VCC, GND, SCL, SDA</th></tr>
+          <tr><td class="m">VCC · GND</td><td>3V3 (J1-2) · GND (J3-22)</td><td><span class="wire"><i class="sw" style="background:var(--v33)"></i>dişi-dişi ×2</span></td><td>Sıra bazı ekranlarda GND, VCC olabiliyor, gelince bakarız.</td></tr>
+          <tr><td class="m">SCL · SDA</td><td>GPIO42 · GPIO41 (J3-6, J3-7)</td><td><span class="wire"><i class="sw" style="background:var(--i2c)"></i>dişi-dişi ×2</span></td><td>Ekran baş aşağı takılır, pinleri altta kalır; görüntüyü yazılım çevirir. Yoksa fişleri ESP32 kartına çarpıyor.</td></tr>
+          <tr><th colspan="4">Servolar · fiş rengi: kahverengi −, kırmızı +, turuncu sinyal</th></tr>
+          <tr><td class="m">4 servo fişi</td><td>Plaketteki 4 servo soketi</td><td>doğrudan takılır</td><td>Kahverengi kablo − rayına bakacak şekilde.</td></tr>
+          <tr><td class="m">Sinyal çıkışları</td><td>GPIO10 · 11 · 12 · 13</td><td><span class="wire"><i class="sw" style="background:var(--sig)"></i>dişi-dişi ×4</span></td><td>Sol kalça, sağ kalça, sol ayak, sağ ayak.</td></tr>
+          <tr><th colspan="4">Kenar sensörü VL53L0X</th></tr>
+          <tr><td class="m">VIN · GND</td><td>Plaket: 3,3 V rayı (K9) · GND (K1)</td><td><span class="wire"><i class="sw" style="background:var(--v33)"></i>dişi-dişi ×2</span></td><td>Gelen kart "VL53LXX-V2": PWM yok, sadece I2C (adres 0x29). Pinleri ESP32'yi zorlamasın diye 3,3 V ile beslenir.</td></tr>
+          <tr><td class="m">SDA · SCL</td><td>GPIO39 · GPIO40 (J3-9, J3-8)</td><td><span class="wire"><i class="sw" style="background:var(--i2c)"></i>dişi-dişi ×2</span></td><td>XSHUT ve GPIO1 boş. Pinler sensörün olmadığı yüzden çıkar, sensör pahtaki pencereye bakar.</td></tr>
+          <tr><td class="m">3,3 V rayı girişi</td><td>ESP32 3V3 (J1-1) → plaket K7</td><td><span class="wire"><i class="sw" style="background:var(--v33)"></i>dişi-dişi</span></td><td>Mikrofon ve kenar sensörü buradan beslenir.</td></tr>
+          <tr><th colspan="4">Hareket sensörü MPU6050</th></tr>
+          <tr><td class="m">VCC · GND</td><td>Plaketteki sensör gücü pinleri (pil hattı)</td><td><span class="wire"><i class="sw" style="background:var(--pos)"></i>dişi-dişi ×2</span></td><td>Kartın kendi 3,3 V regülatörü var, pil gerilimi uygun.</td></tr>
+          <tr><td class="m">SDA · SCL</td><td>GPIO17 · GPIO18 (J1-10, J1-11)</td><td><span class="wire"><i class="sw" style="background:var(--i2c)"></i>dişi-dişi ×2</span></td><td>Ekrandan ayrı, ikinci I2C hattı.</td></tr>
+          <tr><th colspan="4">Dokunma sensörü TTP223</th></tr>
+          <tr><td class="m">VCC</td><td>GPIO9 (J1-15)</td><td><span class="wire"><i class="sw" style="background:var(--v33)"></i>dişi-dişi</span></td><td>Sensör çok az akım çektiği için bir pin "açık" yapılıp besleniyor; çıkışı da 3,3 V olur.</td></tr>
+          <tr><td class="m">OUT · GND</td><td>GPIO8 (J1-12) · GND (J3-21)</td><td><span class="wire"><i class="sw" style="background:var(--bt)"></i>dişi-dişi ×2</span></td><td>Sağ yan duvarın ortasına, dıştaki halka işaretinin arkasına içten yapışır; dokunuşu 1 mm duvardan algılar.</td></tr>
+          <tr><th colspan="4">Güç</th></tr>
+          <tr><td class="m">Pil fişi</td><td>TP4056 B+ / B−</td><td><span class="wire"><i class="sw" style="background:var(--pos)"></i>lehim</span></td><td>Lehimlemeden önce kırmızı-kırmızı, siyah-siyah kontrol et.</td></tr>
+          <tr><td class="m">TP4056 OUT+</td><td>Ana anahtar → plaket + ray</td><td><span class="wire"><i class="sw" style="background:var(--pos)"></i>lehim</span></td><td></td></tr>
+          <tr><td class="m">TP4056 OUT−</td><td>Plaket − ray</td><td><span class="wire"><i class="sw" style="background:var(--gnd)"></i>lehim</span></td><td>B− ucuna pilden başka hiçbir şey bağlanmaz.</td></tr>
+          <tr><td class="m">Güneş paneli</td><td>Panel anahtarı → TP4056 giriş + / −</td><td><span class="wire"><i class="sw" style="background:var(--pos)"></i>lehim</span></td><td>Kart kenarındaki + ve − pedleri. Üç kısa kablo hoparlörün artan kablosundan kesilir.</td></tr>
+          <tr><td class="m">5 V modülü girişi</td><td>Plaket + / − ray</td><td><span class="wire"><i class="sw" style="background:var(--pos)"></i>lehim</span></td><td></td></tr>
+          <tr><td class="m">5 V modülü çıkışı</td><td>ESP32 5V (J1-21) · GND (J1-22)</td><td><span class="wire"><i class="sw" style="background:var(--v5)"></i>yarısı lehim</span></td><td>USB soketinin iki dış bacağına lehimlenen kesilmiş dişi-dişi kablo, öbür ucu karta takılır.</td></tr>
+          <tr><td class="m">1000 µF</td><td>Plaket, servo soketlerinin yanı</td><td><span class="wire"><i class="sw" style="background:var(--muted)"></i>lehim</span></td><td>Uzun bacak +, şeritli taraf −.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="plaket">
+    <h2>Plaket yerleşimi</h2>
+    <p class="sub">Pertinaksdan 9 sütun × 13 sıra delik (≈2,3×3,4 cm) kes. 24 erkek pin kullanılır. Solda 1. sütun − rayı, 2. sütun + rayı; ikisi de A'dan M'ye kadar alttan lehimle birleştirilir ama <b>birbirine asla değmez</b>. Servo fişi kahverengi kablo 1. sütuna gelecek şekilde takılır.</p>
+    <div class="diagram">
+<svg viewBox="0 0 1240 540" role="img" aria-label="Pertinaks yerleşimi, 9 sütun 13 sıra delik. Üstten: 1. sütun eksi, 2. sütun artı ray; A, C, E, G sıralarında 4 servo soketi ve 5. sütunda sinyal pinleri; I sırasında amfi gücü, J sırasında hareket sensörü gücü, K1 kenar sensörü GND, K7-K9 3,3 volt rayı; M sırasında kondansatör. Alttan: raylar ve köprüler lehimle birleştirilir, güç kabloları raylara alttan lehimlenir">
+<style>
+.pk-pcb{fill:#2F6B3A;opacity:.18;stroke:var(--line,#999)} .pk-hole{fill:none;stroke:#B98A3E;stroke-width:1.6}
+.pk-ttl{font:700 17px var(--font-head,sans-serif);fill:var(--ink,#222)} .pk-ix{font:600 11px var(--font-mono,monospace);fill:var(--muted,#666)}
+.pk-lb{font:500 12px var(--font-body,sans-serif);fill:var(--ink,#222)} .pk-rl{font:700 18px var(--font-mono,monospace)}
+.pk-br{stroke-width:7;stroke-linecap:round;opacity:.85} .pk-wire{stroke-width:3;fill:none}
+.pk-plug{fill:#222;opacity:.12} .pk-ld{stroke:var(--muted,#888);stroke-width:1;stroke-dasharray:3 3} .pk-out{stroke:#000;stroke-width:1} .pk-leg{stroke:#999;stroke-width:2} .pk-cap{fill:#3b3b45;opacity:.85}
+</style>
+<rect x="40" y="50" width="268" height="388" rx="8" class="pk-pcb"/>
+<text x="174.0" y="38" text-anchor="middle" class="pk-ttl">Üstten (pinlerin çıktığı yüz)</text>
+<text x="70" y="72" text-anchor="middle" class="pk-ix">1</text>
+<text x="96" y="72" text-anchor="middle" class="pk-ix">2</text>
+<text x="122" y="72" text-anchor="middle" class="pk-ix">3</text>
+<text x="148" y="72" text-anchor="middle" class="pk-ix">4</text>
+<text x="174" y="72" text-anchor="middle" class="pk-ix">5</text>
+<text x="200" y="72" text-anchor="middle" class="pk-ix">6</text>
+<text x="226" y="72" text-anchor="middle" class="pk-ix">7</text>
+<text x="252" y="72" text-anchor="middle" class="pk-ix">8</text>
+<text x="278" y="72" text-anchor="middle" class="pk-ix">9</text>
+<text x="26" y="100" text-anchor="middle" class="pk-ix">A</text>
+<text x="26" y="126" text-anchor="middle" class="pk-ix">B</text>
+<text x="26" y="152" text-anchor="middle" class="pk-ix">C</text>
+<text x="26" y="178" text-anchor="middle" class="pk-ix">D</text>
+<text x="26" y="204" text-anchor="middle" class="pk-ix">E</text>
+<text x="26" y="230" text-anchor="middle" class="pk-ix">F</text>
+<text x="26" y="256" text-anchor="middle" class="pk-ix">G</text>
+<text x="26" y="282" text-anchor="middle" class="pk-ix">H</text>
+<text x="26" y="308" text-anchor="middle" class="pk-ix">I</text>
+<text x="26" y="334" text-anchor="middle" class="pk-ix">J</text>
+<text x="26" y="360" text-anchor="middle" class="pk-ix">K</text>
+<text x="26" y="386" text-anchor="middle" class="pk-ix">L</text>
+<text x="26" y="412" text-anchor="middle" class="pk-ix">M</text>
+<circle cx="70" cy="96" r="3.2" class="pk-hole"/>
+<circle cx="70" cy="122" r="3.2" class="pk-hole"/>
+<circle cx="70" cy="148" r="3.2" class="pk-hole"/>
+<circle cx="70" cy="174" r="3.2" class="pk-hole"/>
+<circle cx="70" cy="200" r="3.2" class="pk-hole"/>
+<circle cx="70" cy="226" r="3.2" class="pk-hole"/>
+<circle cx="70" cy="252" r="3.2" class="pk-hole"/>
+<circle cx="70" cy="278" r="3.2" class="pk-hole"/>
+<circle cx="70" cy="304" r="3.2" class="pk-hole"/>
+<circle cx="70" cy="330" r="3.2" class="pk-hole"/>
+<circle cx="70" cy="356" r="3.2" class="pk-hole"/>
+<circle cx="70" cy="382" r="3.2" class="pk-hole"/>
+<circle cx="70" cy="408" r="3.2" class="pk-hole"/>
+<circle cx="96" cy="96" r="3.2" class="pk-hole"/>
+<circle cx="96" cy="122" r="3.2" class="pk-hole"/>
+<circle cx="96" cy="148" r="3.2" class="pk-hole"/>
+<circle cx="96" cy="174" r="3.2" class="pk-hole"/>
+<circle cx="96" cy="200" r="3.2" class="pk-hole"/>
+<circle cx="96" cy="226" r="3.2" class="pk-hole"/>
+<circle cx="96" cy="252" r="3.2" class="pk-hole"/>
+<circle cx="96" cy="278" r="3.2" class="pk-hole"/>
+<circle cx="96" cy="304" r="3.2" class="pk-hole"/>
+<circle cx="96" cy="330" r="3.2" class="pk-hole"/>
+<circle cx="96" cy="356" r="3.2" class="pk-hole"/>
+<circle cx="96" cy="382" r="3.2" class="pk-hole"/>
+<circle cx="96" cy="408" r="3.2" class="pk-hole"/>
+<circle cx="122" cy="96" r="3.2" class="pk-hole"/>
+<circle cx="122" cy="122" r="3.2" class="pk-hole"/>
+<circle cx="122" cy="148" r="3.2" class="pk-hole"/>
+<circle cx="122" cy="174" r="3.2" class="pk-hole"/>
+<circle cx="122" cy="200" r="3.2" class="pk-hole"/>
+<circle cx="122" cy="226" r="3.2" class="pk-hole"/>
+<circle cx="122" cy="252" r="3.2" class="pk-hole"/>
+<circle cx="122" cy="278" r="3.2" class="pk-hole"/>
+<circle cx="122" cy="304" r="3.2" class="pk-hole"/>
+<circle cx="122" cy="330" r="3.2" class="pk-hole"/>
+<circle cx="122" cy="356" r="3.2" class="pk-hole"/>
+<circle cx="122" cy="382" r="3.2" class="pk-hole"/>
+<circle cx="122" cy="408" r="3.2" class="pk-hole"/>
+<circle cx="148" cy="96" r="3.2" class="pk-hole"/>
+<circle cx="148" cy="122" r="3.2" class="pk-hole"/>
+<circle cx="148" cy="148" r="3.2" class="pk-hole"/>
+<circle cx="148" cy="174" r="3.2" class="pk-hole"/>
+<circle cx="148" cy="200" r="3.2" class="pk-hole"/>
+<circle cx="148" cy="226" r="3.2" class="pk-hole"/>
+<circle cx="148" cy="252" r="3.2" class="pk-hole"/>
+<circle cx="148" cy="278" r="3.2" class="pk-hole"/>
+<circle cx="148" cy="304" r="3.2" class="pk-hole"/>
+<circle cx="148" cy="330" r="3.2" class="pk-hole"/>
+<circle cx="148" cy="356" r="3.2" class="pk-hole"/>
+<circle cx="148" cy="382" r="3.2" class="pk-hole"/>
+<circle cx="148" cy="408" r="3.2" class="pk-hole"/>
+<circle cx="174" cy="96" r="3.2" class="pk-hole"/>
+<circle cx="174" cy="122" r="3.2" class="pk-hole"/>
+<circle cx="174" cy="148" r="3.2" class="pk-hole"/>
+<circle cx="174" cy="174" r="3.2" class="pk-hole"/>
+<circle cx="174" cy="200" r="3.2" class="pk-hole"/>
+<circle cx="174" cy="226" r="3.2" class="pk-hole"/>
+<circle cx="174" cy="252" r="3.2" class="pk-hole"/>
+<circle cx="174" cy="278" r="3.2" class="pk-hole"/>
+<circle cx="174" cy="304" r="3.2" class="pk-hole"/>
+<circle cx="174" cy="330" r="3.2" class="pk-hole"/>
+<circle cx="174" cy="356" r="3.2" class="pk-hole"/>
+<circle cx="174" cy="382" r="3.2" class="pk-hole"/>
+<circle cx="174" cy="408" r="3.2" class="pk-hole"/>
+<circle cx="200" cy="96" r="3.2" class="pk-hole"/>
+<circle cx="200" cy="122" r="3.2" class="pk-hole"/>
+<circle cx="200" cy="148" r="3.2" class="pk-hole"/>
+<circle cx="200" cy="174" r="3.2" class="pk-hole"/>
+<circle cx="200" cy="200" r="3.2" class="pk-hole"/>
+<circle cx="200" cy="226" r="3.2" class="pk-hole"/>
+<circle cx="200" cy="252" r="3.2" class="pk-hole"/>
+<circle cx="200" cy="278" r="3.2" class="pk-hole"/>
+<circle cx="200" cy="304" r="3.2" class="pk-hole"/>
+<circle cx="200" cy="330" r="3.2" class="pk-hole"/>
+<circle cx="200" cy="356" r="3.2" class="pk-hole"/>
+<circle cx="200" cy="382" r="3.2" class="pk-hole"/>
+<circle cx="200" cy="408" r="3.2" class="pk-hole"/>
+<circle cx="226" cy="96" r="3.2" class="pk-hole"/>
+<circle cx="226" cy="122" r="3.2" class="pk-hole"/>
+<circle cx="226" cy="148" r="3.2" class="pk-hole"/>
+<circle cx="226" cy="174" r="3.2" class="pk-hole"/>
+<circle cx="226" cy="200" r="3.2" class="pk-hole"/>
+<circle cx="226" cy="226" r="3.2" class="pk-hole"/>
+<circle cx="226" cy="252" r="3.2" class="pk-hole"/>
+<circle cx="226" cy="278" r="3.2" class="pk-hole"/>
+<circle cx="226" cy="304" r="3.2" class="pk-hole"/>
+<circle cx="226" cy="330" r="3.2" class="pk-hole"/>
+<circle cx="226" cy="356" r="3.2" class="pk-hole"/>
+<circle cx="226" cy="382" r="3.2" class="pk-hole"/>
+<circle cx="226" cy="408" r="3.2" class="pk-hole"/>
+<circle cx="252" cy="96" r="3.2" class="pk-hole"/>
+<circle cx="252" cy="122" r="3.2" class="pk-hole"/>
+<circle cx="252" cy="148" r="3.2" class="pk-hole"/>
+<circle cx="252" cy="174" r="3.2" class="pk-hole"/>
+<circle cx="252" cy="200" r="3.2" class="pk-hole"/>
+<circle cx="252" cy="226" r="3.2" class="pk-hole"/>
+<circle cx="252" cy="252" r="3.2" class="pk-hole"/>
+<circle cx="252" cy="278" r="3.2" class="pk-hole"/>
+<circle cx="252" cy="304" r="3.2" class="pk-hole"/>
+<circle cx="252" cy="330" r="3.2" class="pk-hole"/>
+<circle cx="252" cy="356" r="3.2" class="pk-hole"/>
+<circle cx="252" cy="382" r="3.2" class="pk-hole"/>
+<circle cx="252" cy="408" r="3.2" class="pk-hole"/>
+<circle cx="278" cy="96" r="3.2" class="pk-hole"/>
+<circle cx="278" cy="122" r="3.2" class="pk-hole"/>
+<circle cx="278" cy="148" r="3.2" class="pk-hole"/>
+<circle cx="278" cy="174" r="3.2" class="pk-hole"/>
+<circle cx="278" cy="200" r="3.2" class="pk-hole"/>
+<circle cx="278" cy="226" r="3.2" class="pk-hole"/>
+<circle cx="278" cy="252" r="3.2" class="pk-hole"/>
+<circle cx="278" cy="278" r="3.2" class="pk-hole"/>
+<circle cx="278" cy="304" r="3.2" class="pk-hole"/>
+<circle cx="278" cy="330" r="3.2" class="pk-hole"/>
+<circle cx="278" cy="356" r="3.2" class="pk-hole"/>
+<circle cx="278" cy="382" r="3.2" class="pk-hole"/>
+<circle cx="278" cy="408" r="3.2" class="pk-hole"/>
+<rect x="61" y="85" width="70" height="22" rx="4" class="pk-plug"/>
+<rect x="64" y="90" width="12" height="12" rx="2" fill="#3A6FD8"/>
+<rect x="90" y="90" width="12" height="12" rx="2" fill="#D9534F"/>
+<rect x="116" y="90" width="12" height="12" rx="2" fill="#E38B1F"/>
+<rect x="168" y="90" width="12" height="12" rx="2" fill="#E38B1F" class="pk-out"/>
+<line x1="181" y1="96" x2="320" y2="96" class="pk-ld"/>
+<text x="324" y="100" class="pk-lb">Servo 1 soketi, sinyal pini → GPIO10</text>
+<rect x="61" y="137" width="70" height="22" rx="4" class="pk-plug"/>
+<rect x="64" y="142" width="12" height="12" rx="2" fill="#3A6FD8"/>
+<rect x="90" y="142" width="12" height="12" rx="2" fill="#D9534F"/>
+<rect x="116" y="142" width="12" height="12" rx="2" fill="#E38B1F"/>
+<rect x="168" y="142" width="12" height="12" rx="2" fill="#E38B1F" class="pk-out"/>
+<line x1="181" y1="148" x2="320" y2="148" class="pk-ld"/>
+<text x="324" y="152" class="pk-lb">Servo 2 soketi, sinyal pini → GPIO11</text>
+<rect x="61" y="189" width="70" height="22" rx="4" class="pk-plug"/>
+<rect x="64" y="194" width="12" height="12" rx="2" fill="#3A6FD8"/>
+<rect x="90" y="194" width="12" height="12" rx="2" fill="#D9534F"/>
+<rect x="116" y="194" width="12" height="12" rx="2" fill="#E38B1F"/>
+<rect x="168" y="194" width="12" height="12" rx="2" fill="#E38B1F" class="pk-out"/>
+<line x1="181" y1="200" x2="320" y2="200" class="pk-ld"/>
+<text x="324" y="204" class="pk-lb">Servo 3 soketi, sinyal pini → GPIO12</text>
+<rect x="61" y="241" width="70" height="22" rx="4" class="pk-plug"/>
+<rect x="64" y="246" width="12" height="12" rx="2" fill="#3A6FD8"/>
+<rect x="90" y="246" width="12" height="12" rx="2" fill="#D9534F"/>
+<rect x="116" y="246" width="12" height="12" rx="2" fill="#E38B1F"/>
+<rect x="168" y="246" width="12" height="12" rx="2" fill="#E38B1F" class="pk-out"/>
+<line x1="181" y1="252" x2="320" y2="252" class="pk-ld"/>
+<text x="324" y="256" class="pk-lb">Servo 4 soketi, sinyal pini → GPIO13</text>
+<rect x="64" y="298" width="12" height="12" rx="2" fill="#3A6FD8"/>
+<rect x="90" y="298" width="12" height="12" rx="2" fill="#D9534F"/>
+<rect x="64" y="324" width="12" height="12" rx="2" fill="#3A6FD8"/>
+<rect x="90" y="324" width="12" height="12" rx="2" fill="#D9534F"/>
+<rect x="64" y="350" width="12" height="12" rx="2" fill="#3A6FD8"/>
+<line x1="103" y1="304" x2="320" y2="304" class="pk-ld"/>
+<text x="324" y="308" class="pk-lb">amfi: − GND, + Vin</text>
+<line x1="103" y1="330" x2="320" y2="330" class="pk-ld"/>
+<text x="324" y="334" class="pk-lb">hareket sensörü: − GND, + VCC</text>
+<line x1="77" y1="356" x2="320" y2="356" class="pk-ld"/>
+<text x="324" y="360" class="pk-lb">kenar sensörü GND</text>
+<rect x="220" y="350" width="12" height="12" rx="2" fill="#2E9E6A"/>
+<rect x="246" y="350" width="12" height="12" rx="2" fill="#2E9E6A"/>
+<rect x="272" y="350" width="12" height="12" rx="2" fill="#2E9E6A"/>
+<line x1="278" y1="363" x2="278" y2="382" class="pk-ld"/>
+<line x1="278" y1="382" x2="320" y2="382" class="pk-ld"/>
+<text x="324" y="386" class="pk-lb">3,3 V rayı: ESP 3V3 · mikrofon VDD · kenar VIN</text>
+<line x1="70" y1="408" x2="70" y2="428" class="pk-leg"/>
+<line x1="96" y1="408" x2="96" y2="428" class="pk-leg"/>
+<rect x="66.0" y="428" width="34" height="40" rx="6" class="pk-cap"/>
+<rect x="66.0" y="428" width="8" height="40" fill="#3A6FD8" opacity="0.8"/>
+<text x="107.0" y="450" class="pk-lb">1000 µF: şeritli bacak 1M (−), uzun bacak 2M (+)</text>
+<text x="70" y="446" text-anchor="middle" class="pk-rl" fill="#3A6FD8">−</text>
+<text x="96" y="446" text-anchor="middle" class="pk-rl" fill="#D9534F">+</text>
+<rect x="700" y="50" width="268" height="388" rx="8" class="pk-pcb"/>
+<text x="834.0" y="38" text-anchor="middle" class="pk-ttl">Alttan (lehim yüzü, aynalı)</text>
+<text x="938" y="72" text-anchor="middle" class="pk-ix">1</text>
+<text x="912" y="72" text-anchor="middle" class="pk-ix">2</text>
+<text x="886" y="72" text-anchor="middle" class="pk-ix">3</text>
+<text x="860" y="72" text-anchor="middle" class="pk-ix">4</text>
+<text x="834" y="72" text-anchor="middle" class="pk-ix">5</text>
+<text x="808" y="72" text-anchor="middle" class="pk-ix">6</text>
+<text x="782" y="72" text-anchor="middle" class="pk-ix">7</text>
+<text x="756" y="72" text-anchor="middle" class="pk-ix">8</text>
+<text x="730" y="72" text-anchor="middle" class="pk-ix">9</text>
+<text x="686" y="100" text-anchor="middle" class="pk-ix">A</text>
+<text x="686" y="126" text-anchor="middle" class="pk-ix">B</text>
+<text x="686" y="152" text-anchor="middle" class="pk-ix">C</text>
+<text x="686" y="178" text-anchor="middle" class="pk-ix">D</text>
+<text x="686" y="204" text-anchor="middle" class="pk-ix">E</text>
+<text x="686" y="230" text-anchor="middle" class="pk-ix">F</text>
+<text x="686" y="256" text-anchor="middle" class="pk-ix">G</text>
+<text x="686" y="282" text-anchor="middle" class="pk-ix">H</text>
+<text x="686" y="308" text-anchor="middle" class="pk-ix">I</text>
+<text x="686" y="334" text-anchor="middle" class="pk-ix">J</text>
+<text x="686" y="360" text-anchor="middle" class="pk-ix">K</text>
+<text x="686" y="386" text-anchor="middle" class="pk-ix">L</text>
+<text x="686" y="412" text-anchor="middle" class="pk-ix">M</text>
+<circle cx="938" cy="96" r="3.2" class="pk-hole"/>
+<circle cx="938" cy="122" r="3.2" class="pk-hole"/>
+<circle cx="938" cy="148" r="3.2" class="pk-hole"/>
+<circle cx="938" cy="174" r="3.2" class="pk-hole"/>
+<circle cx="938" cy="200" r="3.2" class="pk-hole"/>
+<circle cx="938" cy="226" r="3.2" class="pk-hole"/>
+<circle cx="938" cy="252" r="3.2" class="pk-hole"/>
+<circle cx="938" cy="278" r="3.2" class="pk-hole"/>
+<circle cx="938" cy="304" r="3.2" class="pk-hole"/>
+<circle cx="938" cy="330" r="3.2" class="pk-hole"/>
+<circle cx="938" cy="356" r="3.2" class="pk-hole"/>
+<circle cx="938" cy="382" r="3.2" class="pk-hole"/>
+<circle cx="938" cy="408" r="3.2" class="pk-hole"/>
+<circle cx="912" cy="96" r="3.2" class="pk-hole"/>
+<circle cx="912" cy="122" r="3.2" class="pk-hole"/>
+<circle cx="912" cy="148" r="3.2" class="pk-hole"/>
+<circle cx="912" cy="174" r="3.2" class="pk-hole"/>
+<circle cx="912" cy="200" r="3.2" class="pk-hole"/>
+<circle cx="912" cy="226" r="3.2" class="pk-hole"/>
+<circle cx="912" cy="252" r="3.2" class="pk-hole"/>
+<circle cx="912" cy="278" r="3.2" class="pk-hole"/>
+<circle cx="912" cy="304" r="3.2" class="pk-hole"/>
+<circle cx="912" cy="330" r="3.2" class="pk-hole"/>
+<circle cx="912" cy="356" r="3.2" class="pk-hole"/>
+<circle cx="912" cy="382" r="3.2" class="pk-hole"/>
+<circle cx="912" cy="408" r="3.2" class="pk-hole"/>
+<circle cx="886" cy="96" r="3.2" class="pk-hole"/>
+<circle cx="886" cy="122" r="3.2" class="pk-hole"/>
+<circle cx="886" cy="148" r="3.2" class="pk-hole"/>
+<circle cx="886" cy="174" r="3.2" class="pk-hole"/>
+<circle cx="886" cy="200" r="3.2" class="pk-hole"/>
+<circle cx="886" cy="226" r="3.2" class="pk-hole"/>
+<circle cx="886" cy="252" r="3.2" class="pk-hole"/>
+<circle cx="886" cy="278" r="3.2" class="pk-hole"/>
+<circle cx="886" cy="304" r="3.2" class="pk-hole"/>
+<circle cx="886" cy="330" r="3.2" class="pk-hole"/>
+<circle cx="886" cy="356" r="3.2" class="pk-hole"/>
+<circle cx="886" cy="382" r="3.2" class="pk-hole"/>
+<circle cx="886" cy="408" r="3.2" class="pk-hole"/>
+<circle cx="860" cy="96" r="3.2" class="pk-hole"/>
+<circle cx="860" cy="122" r="3.2" class="pk-hole"/>
+<circle cx="860" cy="148" r="3.2" class="pk-hole"/>
+<circle cx="860" cy="174" r="3.2" class="pk-hole"/>
+<circle cx="860" cy="200" r="3.2" class="pk-hole"/>
+<circle cx="860" cy="226" r="3.2" class="pk-hole"/>
+<circle cx="860" cy="252" r="3.2" class="pk-hole"/>
+<circle cx="860" cy="278" r="3.2" class="pk-hole"/>
+<circle cx="860" cy="304" r="3.2" class="pk-hole"/>
+<circle cx="860" cy="330" r="3.2" class="pk-hole"/>
+<circle cx="860" cy="356" r="3.2" class="pk-hole"/>
+<circle cx="860" cy="382" r="3.2" class="pk-hole"/>
+<circle cx="860" cy="408" r="3.2" class="pk-hole"/>
+<circle cx="834" cy="96" r="3.2" class="pk-hole"/>
+<circle cx="834" cy="122" r="3.2" class="pk-hole"/>
+<circle cx="834" cy="148" r="3.2" class="pk-hole"/>
+<circle cx="834" cy="174" r="3.2" class="pk-hole"/>
+<circle cx="834" cy="200" r="3.2" class="pk-hole"/>
+<circle cx="834" cy="226" r="3.2" class="pk-hole"/>
+<circle cx="834" cy="252" r="3.2" class="pk-hole"/>
+<circle cx="834" cy="278" r="3.2" class="pk-hole"/>
+<circle cx="834" cy="304" r="3.2" class="pk-hole"/>
+<circle cx="834" cy="330" r="3.2" class="pk-hole"/>
+<circle cx="834" cy="356" r="3.2" class="pk-hole"/>
+<circle cx="834" cy="382" r="3.2" class="pk-hole"/>
+<circle cx="834" cy="408" r="3.2" class="pk-hole"/>
+<circle cx="808" cy="96" r="3.2" class="pk-hole"/>
+<circle cx="808" cy="122" r="3.2" class="pk-hole"/>
+<circle cx="808" cy="148" r="3.2" class="pk-hole"/>
+<circle cx="808" cy="174" r="3.2" class="pk-hole"/>
+<circle cx="808" cy="200" r="3.2" class="pk-hole"/>
+<circle cx="808" cy="226" r="3.2" class="pk-hole"/>
+<circle cx="808" cy="252" r="3.2" class="pk-hole"/>
+<circle cx="808" cy="278" r="3.2" class="pk-hole"/>
+<circle cx="808" cy="304" r="3.2" class="pk-hole"/>
+<circle cx="808" cy="330" r="3.2" class="pk-hole"/>
+<circle cx="808" cy="356" r="3.2" class="pk-hole"/>
+<circle cx="808" cy="382" r="3.2" class="pk-hole"/>
+<circle cx="808" cy="408" r="3.2" class="pk-hole"/>
+<circle cx="782" cy="96" r="3.2" class="pk-hole"/>
+<circle cx="782" cy="122" r="3.2" class="pk-hole"/>
+<circle cx="782" cy="148" r="3.2" class="pk-hole"/>
+<circle cx="782" cy="174" r="3.2" class="pk-hole"/>
+<circle cx="782" cy="200" r="3.2" class="pk-hole"/>
+<circle cx="782" cy="226" r="3.2" class="pk-hole"/>
+<circle cx="782" cy="252" r="3.2" class="pk-hole"/>
+<circle cx="782" cy="278" r="3.2" class="pk-hole"/>
+<circle cx="782" cy="304" r="3.2" class="pk-hole"/>
+<circle cx="782" cy="330" r="3.2" class="pk-hole"/>
+<circle cx="782" cy="356" r="3.2" class="pk-hole"/>
+<circle cx="782" cy="382" r="3.2" class="pk-hole"/>
+<circle cx="782" cy="408" r="3.2" class="pk-hole"/>
+<circle cx="756" cy="96" r="3.2" class="pk-hole"/>
+<circle cx="756" cy="122" r="3.2" class="pk-hole"/>
+<circle cx="756" cy="148" r="3.2" class="pk-hole"/>
+<circle cx="756" cy="174" r="3.2" class="pk-hole"/>
+<circle cx="756" cy="200" r="3.2" class="pk-hole"/>
+<circle cx="756" cy="226" r="3.2" class="pk-hole"/>
+<circle cx="756" cy="252" r="3.2" class="pk-hole"/>
+<circle cx="756" cy="278" r="3.2" class="pk-hole"/>
+<circle cx="756" cy="304" r="3.2" class="pk-hole"/>
+<circle cx="756" cy="330" r="3.2" class="pk-hole"/>
+<circle cx="756" cy="356" r="3.2" class="pk-hole"/>
+<circle cx="756" cy="382" r="3.2" class="pk-hole"/>
+<circle cx="756" cy="408" r="3.2" class="pk-hole"/>
+<circle cx="730" cy="96" r="3.2" class="pk-hole"/>
+<circle cx="730" cy="122" r="3.2" class="pk-hole"/>
+<circle cx="730" cy="148" r="3.2" class="pk-hole"/>
+<circle cx="730" cy="174" r="3.2" class="pk-hole"/>
+<circle cx="730" cy="200" r="3.2" class="pk-hole"/>
+<circle cx="730" cy="226" r="3.2" class="pk-hole"/>
+<circle cx="730" cy="252" r="3.2" class="pk-hole"/>
+<circle cx="730" cy="278" r="3.2" class="pk-hole"/>
+<circle cx="730" cy="304" r="3.2" class="pk-hole"/>
+<circle cx="730" cy="330" r="3.2" class="pk-hole"/>
+<circle cx="730" cy="356" r="3.2" class="pk-hole"/>
+<circle cx="730" cy="382" r="3.2" class="pk-hole"/>
+<circle cx="730" cy="408" r="3.2" class="pk-hole"/>
+<line x1="938" y1="96" x2="938" y2="408" stroke="#3A6FD8" class="pk-br"/>
+<line x1="912" y1="96" x2="912" y2="408" stroke="#D9534F" class="pk-br"/>
+<line x1="886" y1="96" x2="834" y2="96" stroke="#E38B1F" class="pk-br"/>
+<line x1="886" y1="148" x2="834" y2="148" stroke="#E38B1F" class="pk-br"/>
+<line x1="886" y1="200" x2="834" y2="200" stroke="#E38B1F" class="pk-br"/>
+<line x1="886" y1="252" x2="834" y2="252" stroke="#E38B1F" class="pk-br"/>
+<line x1="782" y1="356" x2="730" y2="356" stroke="#2E9E6A" class="pk-br"/>
+<path d="M912 382 L1002 382" stroke="#D9534F" class="pk-wire"/>
+<circle cx="912" cy="382" r="5" fill="#D9534F"/>
+<text x="1008" y="386" class="pk-lb">ana anahtardan + (2 kablo)</text>
+<path d="M938 408 L1002 430" stroke="#3A6FD8" class="pk-wire"/>
+<circle cx="938" cy="408" r="5" fill="#3A6FD8"/>
+<text x="1008" y="434" class="pk-lb">TP4056 OUT− (2 kablo)</text>
+<path d="M912 174 L1002 174" stroke="#D9534F" class="pk-wire"/>
+<circle cx="912" cy="174" r="5" fill="#D9534F"/>
+<text x="1008" y="178" class="pk-lb">5 V modülü girişi +</text>
+<path d="M938 174 L1002 196" stroke="#3A6FD8" class="pk-wire"/>
+<circle cx="938" cy="174" r="5" fill="#3A6FD8"/>
+<text x="1008" y="200" class="pk-lb">5 V modülü girişi −</text>
+</svg>
+    </div>
+    <div class="legend">
+      <span><i class="sw" style="background:#3A6FD8"></i>− rayı ve GND pinleri</span>
+      <span><i class="sw" style="background:#D9534F"></i>+ rayı (pil, ana anahtardan sonra)</span>
+      <span><i class="sw" style="background:#E38B1F"></i>servo sinyali: 3. sütundan 5. sütuna köprü</span>
+      <span><i class="sw" style="background:#2E9E6A"></i>3,3 V rayı (K7–K9), pil hattından ayrı</span>
+    </div>
+    <div class="note">
+      <h3>Pin parçaları (pin şeridinden kopar)</h3>
+      <ul>
+        <li>4 tane 3'lü: servo soketleri A1–A3, C1–C3, E1–E3, G1–G3.</li>
+        <li>4 tek pin: servo sinyal pinleri A5, C5, E5, G5.</li>
+        <li>2 tane 2'li: amfi gücü I1–I2, hareket sensörü gücü J1–J2. 1 tek pin: kenar sensörü GND K1.</li>
+        <li>1 tane 3'lü: 3,3 V rayı K7–K9.</li>
+        <li>Kısa uçları üstten geçir, alttan lehimle. Köprüleri lehimle ya da şeritten çekilmiş bir pini tel gibi yatırıp yap.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="ps4">
+    <h2>PS4 kolu ile sürme</h2>
+    <p class="sub">PS4 kolu klasik Bluetooth kullanıyor, robotun ESP32-S3'ü ise sadece Bluetooth LE biliyor. Bu yüzden arada masada duran bir köprü kart var. Robotun içine ek parça girmiyor.</p>
+    <div class="diagram">
+      <svg viewBox="0 0 900 150" role="img" aria-label="PS4 kolu Bluetooth ile masadaki köprü ESP32'ye, köprü kablosuz ESP-NOW ile robotun ESP32-S3 kartına bağlanıyor">
+        <rect class="blk" x="20" y="40" width="190" height="70" rx="6"/>
+        <text class="bt" x="36" y="68">PS4 kolu</text>
+        <text class="bs" x="36" y="88">Share + PS ile eşleşir</text>
+        <path class="w w-air" d="M210 75 H330"/>
+        <path class="arrow-bt" d="M340 75 L330 69 L330 81 Z"/>
+        <text class="lb" x="222" y="64">klasik Bluetooth</text>
+        <rect class="blk-hi" x="340" y="40" width="220" height="70" rx="6"/>
+        <text class="bt" x="356" y="68">Köprü: ESP32 WROOM 32D</text>
+        <text class="bs" x="356" y="88">masada, micro-USB'den beslenir</text>
+        <path class="w w-air" d="M560 75 H680"/>
+        <path class="arrow-bt" d="M690 75 L680 69 L680 81 Z"/>
+        <text class="lb" x="574" y="64">ESP-NOW, ≈10 m</text>
+        <rect class="blk-hi" x="690" y="40" width="190" height="70" rx="6"/>
+        <text class="bt" x="706" y="68">Robot ESP32-S3</text>
+        <text class="bs" x="706" y="88">Wi-Fi ile aynı kanalda</text>
+      </svg>
+    </div>
+    <p class="sub">İnternet ya da telefon gerekmez. Ses ile yönetme de devam eder: isterseniz konuşursunuz, isterseniz kolla sürersiniz.</p>
+  </section>
+
+  <section id="kontrol">
+    <h2>Devreler arası kontroller</h2>
+    <p class="sub"><b>Tamam</b>: tasarım sorunu çözüyor. <b>Kural</b>: kullanırken uyulacak. <b>Dikkat</b>: risk var, yazılımla ya da kontrolle azaltılıyor.</p>
+    <ul class="checks">
+      <li><span class="chip rule">Kural</span><span><b>Tek ortak eksi.</b> Bütün eksiler plaketin − rayına, yani TP4056'nın OUT− ucuna gider. B− ucuna sadece pil bağlanır; yoksa pil koruması devre dışı kalır.</span></li>
+      <li><span class="chip rule">Kural</span><span><b>Doğru gerilim.</b> Mikrofon sadece 3,3 V alır. Ekran 3,3–5 V arası çalışır, biz 3,3 V veriyoruz. Servolar ve amfi pilden, ESP32 5 V modülünden beslenir.</span></li>
+      <li><span class="chip ok">Tamam</span><span><b>ESP32 donmaz.</b> Servolar ani akım çekip pil gerilimi düşse de 5 V modülü 2 V'a kadar çalışıyor; ESP32 beslemesi sabit kalır.</span></li>
+      <li><span class="chip ok">Tamam</span><span><b>Sorunlu pinler boş.</b> Açılış, USB, PSRAM, seri port ve LED pinlerine hiçbir şey bağlanmıyor.</span></li>
+      <li><span class="chip ok">Tamam</span><span><b>Ses iki ayrı hatta.</b> ESP32-S3'te iki I2S birimi var: mikrofon birinde, amfi ötekinde.</span></li>
+      <li><span class="chip ok">Tamam</span><span><b>Amfi ve hoparlör uyumlu.</b> Amfi pilden en fazla yaklaşık 1–1,3 W verebilir, hoparlör 1,5 W'a dayanıklı. SD pini boşken amfi pil geriliminde de çalışmaya devam eder.</span></li>
+      <li><span class="chip ok">Tamam</span><span><b>Parazit.</b> 1000 µF servo soketlerinin yanında. Mikrofon kabloları servolardan ve hoparlörden uzak tutulacak. Robot konuşurken mikrofon kapalı.</span></li>
+      <li><span class="chip rule">Kural</span><span><b>Bilgisayara bağlarken ana anahtar kapalı.</b> Böylece karta iki ayrı 5 V kaynağı aynı anda gelmez. Kartın bu duruma karşı koruması olup olmadığını doğrulamadım, güvenli yol bu.</span></li>
+      <li><span class="chip rule">Kural</span><span><b>USB'den şarj ederken panel anahtarı kapalı.</b> Diyot olmadığı için USB'nin 5 V'u panele geri akmasın.</span></li>
+      <li><span class="chip warn">Dikkat</span><span><b>Pil koruması 3 A'de keser.</b> Dört servo aynı anda harekete başlarsa birkaç milisaniye ≈2,8 A çekiliyor, ses de açıksa ≈3,2 A. Yazılım servoları 20 ms arayla başlatacak ve yürürken sesi kısacak; böylece tepe ≈1,8 A'de kalır.</span></li>
+      <li><span class="chip warn">Dikkat</span><span><b>JST-PH fiş 2 A için yapılmış.</b> Yürürken ortalama akım ≈0,83 A, sorun yok. Kalkış tepeleri birkaç milisaniye; fişte ısınma olursa pil kablolarını doğrudan lehimleriz.</span></li>
+      <li><span class="chip warn">Dikkat</span><span><b>Pil fişinin tipi ve kutupları.</b> Pilin sayfasında sadece "JST" yazıyor. Fiş JST-PH değilse aldığımız kablo uymaz; o durumda pil kablosunu doğrudan lehimleriz. Kırmızı ve siyahın yeri markaya göre ters olabiliyor, lehimlemeden önce eşleştir.</span></li>
+      <li><span class="chip warn">Dikkat</span><span><b>Anahtarların akım değeri sayfada yok.</b> IC139 gibi mini anahtarlar genelde birkaç amperi taşır, ama doğrulamadım. Gelince ısınma testi yapacağız.</span></li>
+      <li><span class="chip warn">Dikkat</span><span><b>Şarj akımı 1 A, pil 950 mAh.</b> Bu yaklaşık 1C, LiPo için üst sınır. Şarj ederken robotu gözünüzün önünde, sert bir zeminde bırakın.</span></li>
+      <li><span class="chip warn">Dikkat</span><span><b>Şarj modülü ısınır.</b> Pil boşken 1,8 W, yarı doluyken 1,3 W ısı çıkarır. Çip 120 °C'de kendini kısar, kartın üstü 80–100 °C olabilir; PLA 55–60 °C'de yumuşar. Çipli yüz içe bakar, arka duvardan 3,5 mm uzakta iki dikmeye dayalı, arkasında havalandırma, pilin 5 mm üstünde. Gövdenin içindeki hava şarjda ≈5 °C ısınıyor, sorun değil.</span></li>
+      <li><span class="chip warn">Dikkat</span><span><b>Güneş ısısı.</b> Cam arkasında güneş alan panel ≈2,3 W ısı emer, çevresinden ≈20–25 °C sıcak olur. Panel 3 mm ayaklar üstünde, gövdeye değmez. Yazın öğlen güneşinde saatlerce bırakılmamalı; LiPo 45 °C'nin üstünde şarj edilmemeli.</span></li>
+      <li><span class="chip rule">Kural</span><span><b>Kenar sensöründen okuma gelmezse robot durur.</b> Pil çok azken sensör bir an kapanabilir; robot o an hiç adım atmaz. Okuma 105 mm'yi geçerse (masa kenarı) durup geri adım atar.</span></li>
+      <li><span class="chip rule">Kural</span><span><b>Ayak altına kaydırmaz bant.</b> Tek ayak üstünde dönerken PLA taban masada kayabilir (1,4× pay). Bantla 2,8×.</span></li>
+      <li><span class="chip warn">Dikkat</span><span><b>Pil seviyesi ölçülmüyor.</b> Koruma pili 2,5 V'ta keser. Sık sık dibe kadar boşaltmak pili yıpratır; yazılım çalışma süresini sayıp "şarj et" diye hatırlatacak.</span></li>
+      <li><span class="chip rule">Kural</span><span><b>Dururken servolar serbest.</b> Robot ayakta beklerken yazılım servoların sinyalini keser. Bu hem akımı hem ısınmayı azaltır, pil süresini yaklaşık 1 saat uzatır.</span></li>
+      <li><span class="chip rule">Kural</span><span><b>Köprü ve robot aynı kanalda.</b> Robot telefonun hotspot'una bağlı olduğu için köprü de aynı Wi-Fi kanalına geçmeli; yazılım bunu kendisi bulacak.</span></li>
+      <li><span class="chip ok">Tamam</span><span><b>İç ısı.</b> 8 MB PSRAM'lı modül en fazla 65 °C'ye dayanıyor. Robot çalışırken içeride ≈0,8–1 W ısı çıkıyor; gövdenin 244 cm² yüzeyi bunu atınca iç hava odadan sadece ≈3–4 °C sıcak olur.</span></li>
+      <li><span class="chip ok">Tamam</span><span><b>Kapalıyken şarj.</b> Ana anahtar pilden sonra olduğu için robot kapalıyken de USB ya da güneşle şarj olur.</span></li>
+      <li><span class="chip rule">Kural</span><span><b>Tam dolum için kapalıyken şarj.</b> Robot açıkken şarj edilirse robotun çektiği akım yüzünden şarj modülü "doldu" diyemeyebilir. Zararlı değil, ama kapalıyken şarj etmek daha doğru.</span></li>
+      <li><span class="chip warn">Dikkat</span><span><b>Servolar düşük gerilimde titreyebilir.</b> MG90S 4,8 V için yapılmış, pil 3,0–4,2 V veriyor. Pil 3,3 V'un altına inince servo elektroniği kararsızlaşabilir; yazılım bundan önce "şarj et" diyecek.</span></li>
+      <li><span class="chip rule">Kural</span><span><b>Yürürken dinleme duraklar.</b> Servo motor sesi mikrofona girer, robot bunu konuşma sanmasın.</span></li>
+      <li><span class="chip warn">Dikkat</span><span><b>OLED'de iz kalabilir.</b> Yüz sürekli hareket edecek, uzun beklemede ekran kararacak.</span></li>
+      <li><span class="chip rule">Kural</span><span><b>Kablo düzeni.</b> Yer sorunu yok, gövdenin ≈%35'i dolu. Bütün kablo boyları ölçüldü: takılan kabloların en uzunu ≈8 cm, lehimlenenlerin ≈8,5 cm; 10 cm'lik jumper hepsine yetiyor. Servo kablolarından bileklerde ≈12 cm, kalçalarda ≈19 cm artıyor; katlanıp bantla bağlanır. Bacaklardan gelen servo kablolarına kalça ekleminde 3–4 cm gevşek pay bırakılır, eklem dönerken gerilmesin. Takılı kablolar yürürken sarsıntıyla gevşemesin diye birer damla sıcak silikonla sabitlenir. Lehim noktaları ve pil uçları izole bantla kapatılır. Mikrofon kabloları servo ve hoparlör kablolarından ayrı, ESP32'nin anten ucu kablolardan uzak tutulur.</span></li>
+      <li><span class="chip ok">Tamam</span><span><b>PC ile robot ayrı.</b> Ana anahtar kapalıyken bilgisayarın USB'si sadece ESP32'yi besler; 5 V modülünün çıkışı geriye doğru akım geçirmediği için servolar çalışmaz.</span></li>
+    </ul>
+  </section>
+
+  <section id="yuruyus">
+    <h2>Yürüyebilir mi</h2>
+    <div class="two">
+      <div class="tbl wt">
+        <table>
+          <thead><tr><th>Parça (dayanak)</th><th>Ağırlık</th></tr></thead>
+          <tbody>
+            <tr><td>Gövde ve kapak (çizimden, 1 mm duvar)</td><td>34,7 g</td></tr>
+            <tr><td>2 bacak, 2 ayak (çizimden)</td><td>16,2 g</td></tr>
+            <tr><td>4 × MG90S ve kolları (üretici değeri 13,4 g)</td><td>≈56 g</td></tr>
+            <tr><td>Pil (mağaza sayfası)</td><td>28,5 g</td></tr>
+            <tr><td>Güneş paneli ve 4 ayağı (tahmin)</td><td>≈12,5 g (10–15)</td></tr>
+            <tr><td>ESP32 kartı, pinleriyle (hesap)</td><td>≈12 g (10–14)</td></tr>
+            <tr><td>Kablolar, lehim, vida, silikon</td><td>≈21,5 g</td></tr>
+            <tr><td>Şarj modülü, 5 V modülü, iki anahtar</td><td>≈12,3 g</td></tr>
+            <tr><td>Hoparlör (sayfa: 3 g), amfi (sayfa: 3 g), mikrofon</td><td>≈7,5 g</td></tr>
+            <tr><td>Pertinaks, 24 pin, 1000 µF</td><td>≈6 g</td></tr>
+            <tr><td>Kenar, hareket ve dokunma sensörü</td><td>≈5,3 g</td></tr>
+            <tr><td>Ekran</td><td>≈3 g</td></tr>
+          </tbody>
+          <tfoot><tr><td>Toplam</td><td>≈215 g (200–240)</td></tr></tfoot>
+        </table>
+      </div>
+      <div class="side">
+        <div class="bars" role="img" aria-label="Bilek servosundan istenen kuvvet, servonun hızlanınca kaybettiği kuvvet dahil, kg·cm: normal yürüyüşte 0,64, hızlı harekette 0,81; MG90S pil doluyken servoda 3,4 voltta 1,42, pil azken 3 voltta 1,25 veriyor">
+          <div class="bar"><div class="lab"><span>Gereken · normal yürüyüş (0,4 sn)</span><b>0,64</b></div><div class="track"><div class="fill need" style="left:0;width:26.7%"></div></div></div>
+          <div class="bar"><div class="lab"><span>Gereken · hızlı hareket, dans (0,3 sn)</span><b>0,81</b></div><div class="track"><div class="fill need" style="left:0;width:33.8%"></div></div></div>
+          <div class="bar"><div class="lab"><span>MG90S · pil dolu (servoda ≈3,4 V)</span><b>1,42</b></div><div class="track"><div class="fill have" style="left:0;width:59.2%"></div></div></div>
+          <div class="bar"><div class="lab"><span>MG90S · pil azken (servoda ≈3,0 V)</span><b>1,25</b></div><div class="track"><div class="fill have soft" style="left:0;width:52.1%"></div></div></div>
+          <div class="scale"><span>0</span><span>0,6</span><span>1,2</span><span>1,8</span><span>2,4 kg·cm</span></div>
+        </div>
+        <div class="tbl wt">
+          <table>
+            <thead><tr><th>Ağırlığı bir ayağa aktarma</th><th>Pil dolu</th><th>Pil azken</th></tr></thead>
+            <tbody>
+              <tr><td>0,5 sn · yavaş</td><td>2,5×</td><td>2,2×</td></tr>
+              <tr><td>0,4 sn · normal</td><td>2,2×</td><td>1,9×</td></tr>
+              <tr><td>0,3 sn · hızlı, dans</td><td>1,75×</td><td>1,5×</td></tr>
+              <tr><td>0,25 sn · kullanılmayacak</td><td>1,4×</td><td>1,2×</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="verdict okv">
+          <b>Yürür; normal yürüyüşte 2,2× pay</b>
+          <span>Hesap: gövde ağırlığı bir ayağın üstüne gelsin diye ≈23° yatıyor. Bunun için gereken kuvvet = ağırlık × kol + gövdenin dönme ataleti × ivme; servonun kuvveti de hızlandıkça azalıyor. İkisi her milisaniyede karşılaştırıldı. Servo gücünün yarısından fazla zorlanırsa ısınır ve titrer; bu yüzden hedef en az 2×. Normal yürüyüşte ağırlık 0,4 sn'de, pil azalınca 0,5 sn'de aktarılacak.</span>
+        </div>
+        <div class="note">
+          <h3>Diğer fizik kontrolleri</h3>
+          <ul>
+            <li><b>Devrilme:</b> iki ayaktayken öne 20,5°, arkaya 18,7°, yana 29° eğilince devrilir. Tek ayaktayken yana 12°; servo konumu 1° şaşsa ağırlık merkezi sadece 1 mm kayar.</li>
+            <li><b>İleri kayma:</b> gereken sürtünme 0,08; PLA tahta masada ≈0,3. Rahat.</li>
+            <li><b>Dönerken kayma:</b> 0,3 sn'lik dönüşte 1,4× (PLA), kaydırmaz bantla 2,8×.</li>
+            <li><b>Kalça servosu:</b> gövdeyi döndürmek için gücünün %5'ini kullanıyor.</li>
+            <li><b>Adım yüksekliği:</b> havadaki ayak ≈12 mm kalkıyor.</li>
+            <li><b>Kalçalar ters yöne:</b> ayak uçları içe 15°, dışa 27°'den fazla dönmeyecek; aynı yöne dönüşte sınır yok.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="akim">
+    <h2>Akım ve pil süresi</h2>
+    <div class="two">
+      <div class="tbl wt">
+        <table>
+          <thead><tr><th>Parça (pilden çektiği, 3,7 V'ta)</th><th>Akım</th></tr></thead>
+          <tbody>
+            <tr><td>ESP32 dinlerken (5 V modülü ve regülatör kaybıyla)</td><td>0,18 A</td></tr>
+            <tr><td>ESP32 yapay zekayla konuşurken / tepe</td><td>0,24 / 0,53 A</td></tr>
+            <tr><td>Ekran, mikrofon, dokunma sensörü</td><td>0,03 A</td></tr>
+            <tr><td>Amfi konuşurken / en yüksek seste</td><td>0,05 / 0,32 A</td></tr>
+            <tr><td>4 servo boşta (sinyal kesik)</td><td>0,02 A</td></tr>
+            <tr><td>4 servo yürürken, ortalama</td><td>≈0,55 A</td></tr>
+            <tr><td>4 servo aynı anda kalkarsa (birkaç ms)</td><td>≈2,1 A</td></tr>
+            <tr><td>Kenar sensörü (hep açık) ve hareket sensörü</td><td>0,02–0,045 A</td></tr>
+          </tbody>
+          <tfoot><tr><td>Servolar birden kalkarken, ses kısık / ses de açık</td><td>≈2,8 / 3,2 A</td></tr></tfoot>
+        </table>
+      </div>
+      <div class="side">
+        <div class="bars" role="img" aria-label="Pilden çekilen akım: beklerken 0,27 amper, konuşurken 0,38, yürürken ortalama 0,83, servolar birden kalkarken 2,8 amper; pil koruması 3 amperde keser">
+          <div class="bar"><div class="lab"><span>Bekleyip dinlerken</span><b>0,27 A</b></div><div class="track"><div class="fill cur" style="left:0;width:7.7%"></div><span class="limit" style="left:85.7%"></span></div></div>
+          <div class="bar"><div class="lab"><span>Konuşurken</span><b>0,38 A</b></div><div class="track"><div class="fill cur" style="left:0;width:10.9%"></div><span class="limit" style="left:85.7%"></span></div></div>
+          <div class="bar"><div class="lab"><span>Yürürken, ortalama</span><b>0,83 A</b></div><div class="track"><div class="fill cur" style="left:0;width:23.7%"></div><span class="limit" style="left:85.7%"></span></div></div>
+          <div class="bar"><div class="lab"><span>Servolar birden kalkarken</span><b>≈2,8 A</b></div><div class="track"><div class="fill cur" style="left:0;width:80%"></div><span class="limit" style="left:85.7%"></span></div></div>
+          <div class="scale"><span>0</span><span>1</span><span>2</span><span>3,5 A · çizgi: 3 A koruma</span></div>
+        </div>
+        <div class="note">
+          <h3>Gerilim düşümü</h3>
+          <ul>
+            <li>Pil iç direnci ≈0,04 Ω, fiş ve kablosu ≈0,035, koruma devresi ≈0,035, anahtar ≈0,02, çift jumperla güç kabloları ≈0,02: toplam ≈0,15 Ω. Tek jumperla kablo kaybı iki katı olurdu.</li>
+            <li>Yürürken (0,83 A) ≈0,12 V, servolar birden kalkınca (2,8 A) ≈0,42 V kaybolur.</li>
+            <li>Pil iyice azalmışken (3,3 V) kalkış anında hat birkaç ms ≈2,9 V'a iner. ESP32 etkilenmez (5 V modülü 2 V'a kadar çalışıyor), kenar sensörü bir an kapanabilir; robot o an durur.</li>
+          </ul>
+        </div>
+        <div class="note">
+          <h3>Pil süresi (950 mAh, ≈810 mAh kullanılır)</h3>
+          <ul>
+            <li>Sadece bekleyip dinlerken: ≈3 saat (kenar sensörü uyutulabilirse ≈3,3 saat).</li>
+            <li>Az kullanım (%80 bekleme, %15 konuşma, %5 yürüme): ≈2,6 saat.</li>
+            <li>Orta kullanım (%70 / %20 / %10): ≈2,3 saat.</li>
+            <li>Çok kullanım (%50 / %30 / %20): ≈2 saat. Sürekli yürüme: ≈1 saat.</li>
+            <li>ESP32'nin 3,3 V regülatörü en fazla 0,37 / 1 A, 5 V modülü 0,37 / 1,2 A yükleniyor; ikisi de rahat.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="govde">
+    <h2>Gövde</h2>
+    <div class="two">
+      <div class="note">
+        <h3>Ölçü ve yerleşim</h3>
+        <ul>
+          <li><b>Gövde:</b> 75×59×61,4 mm, üstü açık kutu, yan duvarlar 1 mm, taban 1,6 mm, ön alt köşesi 14 mm 45° pah. Kapak dıştan 4 mm etekle geçer. Boy panel dahil ≈113 mm.</li>
+          <li><b>Kalça servoları:</b> içeriden tabandaki deliğe girer, kulakları 2 mm'lik altlıklara kendi vidasıyla vidalanır. Milleri ±19,4 mm, ortadan 6 mm arkada.</li>
+          <li><b>Bacak:</b> bilek servosu içinde dik, mili öne bakar. Üstteki plakada kalça servosunun çift kolu yana doğru yatar.</li>
+          <li><b>Ayak:</b> 46×30 mm taban; önündeki kanatta bilek servosunun tek kolu yukarı bakar. Bacak hangi açıda olursa olsun tabana değmiyor.</li>
+          <li><b>En altta:</b> pil (arka duvarda dik, yan dolgu ve ön dudakla tutulur) ve plaket (iki kalça servosunun arası). Ağırlık merkezi masadan 64,5 mm yukarıda.</li>
+          <li><b>Anten:</b> ESP32 modülünün USB'nin karşı ucu, gövdenin sol üst köşesi. Pilden ve servolardan uzakta; güneş panelinin altında kaldığı için Wi-Fi zayıf kalırsa panel ayakları uzatılabilir.</li>
+          <li><b>Havalandırma:</b> şarj modülünün arkasında 4 yarık, kapakta şarj modülünün üstünde 3 yarık. Panel 3 mm ayaklar üstünde olduğu için tepede de hava dolaşır.</li>
+        </ul>
+      </div>
+      <div class="note">
+        <h3>Dışarıdan erişilecekler</h3>
+        <ul>
+          <li><b>Sağ yan:</b> arka üstte şarj USB-C'si (12,5×7 mm pencere), ön üstte ESP32'nin USB'si (çentik), arka altta ana anahtar (6,4 mm delik), ortada dokunma halkası.</li>
+          <li><b>Arka:</b> panel anahtarı (4,4 mm delik) ve havalandırma yarıkları.</li>
+          <li><b>Ön:</b> ortada 25×15 mm ekran penceresi; robotun solunda (karşıdan bakınca sağda) 3 mm mikrofon deliği; alt pahda kenar sensörünün penceresi.</li>
+          <li><b>Sol yan:</b> hoparlörün 41 delikli ızgarası.</li>
+          <li><b>Panel:</b> kapağın üstünde 4 küçük ayakta, kablosu kapağın arkasındaki delikten.</li>
+          <li><b>Ayak altı:</b> kaydırmaz bant yapıştırılacak düz yüzey.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+<section id="sira">
+    <h2>Takma sırası</h2>
+    <ol class="steps">
+      <li><div><h3>Deneme parçasını bas</h3><p>Parçalar gelince önce <code>1_deneme_parcasi.3mf</code> (≈18 dk). Servo yuvasına, kol yuvasına, anahtar ve USB deliklerine, mikrofon halkasına ve ekran penceresine parçaları takıp dene. Uyarsa <code>2_robot_parcalari.3mf</code>'yi bas (≈2 saat); uymayan olursa ölçüsünü söyle, düzeltirim.</p></div></li>
+      <li><div><h3>Plaketi hazırla</h3><p>Pertinaksdan 9×13 delik kes. Çizimdeki 24 pini lehimle: 4 servo soketi, 4 sinyal pini, amfi ve hareket sensörü gücü, kenar sensörü GND'si, 3,3 V rayı. Alttan 1. ve 2. sütunu A'dan M'ye birleştir (ikisi birbirine değmesin), sinyal ve 3,3 V köprülerini yap. Kondansatörün uzun bacağı M2'ye, şeritli bacağı M1'e. Kondansatörün kesilen bacaklarını atma, mikrofon için lazım.</p></div></li>
+      <li><div><h3>Modüllerin pinlerini lehimle</h3><p>Mikrofonun 6 pini, amfinin 7 pini, hareket sensörünün pinleri, hoparlör klemensi. Kenar sensörünün pinlerini kartın alt kenarına lehimle. Mikrofonun L/R pinini kondansatör bacağı artığıyla kendi GND pinine bağla. Hoparlör kablolarını ≈3 cm bırakıp klemense tak; kalanı panel kabloları için ayır.</p></div></li>
+      <li><div><h3>Güç hattını kur</h3><p>Bu yoldaki her bağlantıda iki kabloyu yan yana kullan. Pil fişi → TP4056 B+/B−. OUT+ → ana anahtar → plaket + ray. OUT− → plaket − ray. Güneş paneli → panel anahtarı → TP4056 giriş + / −.</p></div></li>
+      <li><div><h3>5 V modülünü bağla</h3><p>Girişini plaket raylarına lehimle. Çıkışındaki USB soketinin iki dış bacağına birer kablo lehimle, öbür uçlarını ESP32'nin 5V ve GND pinlerine tak.</p></div></li>
+      <li><div><h3>İlk test: sadece kart ve ekran</h3><p>Ana anahtar kapalıyken ESP32'yi USB ile bilgisayara bağla, ekranı tak. Ekranda yazı görünüyorsa kart ve ekran tamam.</p></div></li>
+      <li><div><h3>Ses testi</h3><p>Mikrofonu ve amfiyi tak. Robot sesini kaydedip geri çalıyorsa ses hattı tamam.</p></div></li>
+      <li><div><h3>Servoları ve bacakları tak</h3><p>Her servoyu kolu takılmadan orta konuma (90°) getir. Kalça servolarını içeriden tabana vidala. Çift kolu bacağın üst plakasına yapıştır, bacağı ileri bakacak şekilde kalça miline tak, vidasını alttan bacağın içinden sık. Sonra bilek servosunu bacağa önden kaydırıp üst kulağını vidala; tek kolu ayağın kanadına yukarı bakacak şekilde yapıştır, ayağı düz basarken bilek miline tak, vidasını önden sık. Bilek kablosu bacağın üstündeki yarıktan, kalçanın yanındaki taban yarığından gövdeye girer.</p></div></li>
+      <li><div><h3>Ağırlıkla yürüme denemesi</h3><p>Henüz takılmamış parçaların yerine gövdeye bozuk para koyup toplamı ≈215 g'a getir, paraları pilin duracağı yere, alta ve arkaya koy. Robotu ağırlığı 0,4 sn'de aktararak yürüt. Zorlanırsa 0,5 sn'ye çıkarız.</p></div></li>
+      <li><div><h3>Kartları yerleştir</h3><p>Ekranı baş aşağı rayların arasına koyup görüntü pencerenin ortasına gelene kadar kaydır, yapıştır. Hoparlör sol duvardaki raylara, şarj modülü arka sağa (USB-C sağ duvardaki pencereye), 5 V modülü arka sola, kenar sensörü pahın arkasındaki raylara, dokunma sensörü sağ duvardaki halkanın arkasına. ESP32'yi modülünün metal kapağından köpük bantla kapağın altına yapıştır; USB ucu sağ duvardaki çentiğe gelsin.</p></div></li>
+      <li><div><h3>Pille ilk açılış</h3><p>USB kablosunu çıkar, ana anahtarı aç. Robot pille açılıyorsa kapağı kapat. Bu aşamada anahtarın ve fişin ısınıp ısınmadığına bak.</p></div></li>
+      <li><div><h3>İlk şarj kontrolü</h3><p>Robot kapalıyken USB-C'den şarja tak. 10 dakika sonra şarj modülünün arkasındaki havalandırmanın yanına dokun: ılık normal, elini tutamayacağın kadar sıcaksa şarjı kes, bana söyle.</p></div></li>
+      <li><div><h3>PS4 kolunu eşleştir</h3><p>Köprü kartı micro-USB ile şarj aletine tak. Kolda Share ve PS tuşlarına birlikte basılı tut, ışık yanıp sönünce köprüyle eşleşir.</p></div></li>
+    </ol>
+  </section>
+
+  <footer>Basılacak gövde · 19 Kasım 2026 · Gövde çizildi ve dilimlendi; ağırlık, yürüme payı, devrilme ve kenar sensörü sayıları çizilen parçalardan yeniden hesaplandı. Önceki 4. kontrol (17 Kasım), fizik ve matematikle baştan: kütle, ağırlık merkezi ve atalet; servonun hız-kuvvet eğrisiyle yürüme simülasyonu; devrilme, kayma, adım yüksekliği; her moddaki akım ve gerilim düşümü; şarj ve güneş ısısı; pinler ve her kablonun boyu. Gövde küçültüldü. Basılacak parçaların 3 boyutlu modeli ve iç yerleşim: <a href="#">Masa Robotu Prototipi</a>. Sepetler, ürün sayfaları ve pin tablosu yeniden okundu. Ağırlık, akım ve pil süreleri tahmin; parçalar gelince ölçüp güncelleyeceğim.</footer>
+</main>

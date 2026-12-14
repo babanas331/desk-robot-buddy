@@ -1,0 +1,367 @@
+<title>Masa Robotu Prototipi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Layout: same bench-sheet system as the wiring plan; a 3D model on top, measured drawings and the placement table below */
+:root {
+  --bg: #F3F5F1;
+  --panel: #FFFFFF;
+  --ink: #18201C;
+  --muted: #56635C;
+  --line: #D6DDD7;
+  --accent: #0E6B53;
+  --viewer: #E8EDE6;
+  --shell: #FFFFFF;
+  --solar: #24406E;
+  --screen: #141A18;
+  --eye: #8FF0D0;
+  --leg: #D9DED7;
+  --c-pla: #B9C1BA;
+  --c-servo: #3D6FB6;
+  --c-power: #D9534F;
+  --c-brain: #2E9E6A;
+  --c-wire: #B04AC0;
+  --c-face: #2A3330;
+  --c-sound: #E59A2F;
+  --c-opt: #19A8B8;
+  --warn: #9A6212;
+  --warn-bg: #FBEFD9;
+  --ok: #1E7F49;
+  --ok-bg: #E2F2E8;
+  --font-head: "Barlow Semi Condensed", "Arial Narrow", Arial, sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101412; --panel: #171D1A; --ink: #E5ECE7; --muted: #9AA8A0; --line: #2B3430; --accent: #43C29A;
+    --viewer: #1B2320; --shell: #1F2724; --solar: #3A5C96; --screen: #0B0F0D; --eye: #8FF0D0; --leg: #2F3834;
+    --c-pla: #6E7973; --c-face: #5B6862;
+    --warn: #F2B84B; --warn-bg: #3A2D12; --ok: #5BD394; --ok-bg: #15301F;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101412; --panel: #171D1A; --ink: #E5ECE7; --muted: #9AA8A0; --line: #2B3430; --accent: #43C29A;
+  --viewer: #1B2320; --shell: #1F2724; --solar: #3A5C96; --screen: #0B0F0D; --eye: #8FF0D0; --leg: #2F3834;
+  --c-pla: #6E7973; --c-face: #5B6862;
+  --warn: #F2B84B; --warn-bg: #3A2D12; --ok: #5BD394; --ok-bg: #15301F;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 16px/1.55 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+}
+.wrap { max-width: 1000px; margin: 0 auto; display: grid; gap: 44px; }
+.wrap > * { min-width: 0; }
+h1, h2, h3 { font-family: var(--font-head); text-wrap: balance; margin: 0; line-height: 1.1; }
+h1 { font-size: clamp(32px, 6vw, 48px); font-weight: 700; }
+h2 { font-size: 28px; font-weight: 700; }
+h3 { font-size: 20px; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent); }
+header { display: grid; gap: 12px; }
+.lead { color: var(--muted); font-size: 18px; }
+.draft { font: 600 12px/1 var(--font-mono); letter-spacing: 0.8px; text-transform: uppercase; color: var(--warn); background: var(--warn-bg); border-radius: 4px; padding: 6px 9px; width: fit-content; }
+section { display: grid; gap: 16px; min-width: 0; }
+.sub { color: var(--muted); }
+.strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.stat { background: var(--panel); padding: 14px 16px; display: grid; gap: 4px; }
+.stat b { font: 700 26px/1.1 var(--font-head); font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: 14px; }
+
+.viewer { position: relative; background: var(--viewer); border: 1px solid var(--line); border-radius: 8px; height: min(70vh, 560px); min-height: 360px; overflow: hidden; }
+.viewer canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.viewer .fallback { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); padding: 24px; text-align: center; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.controls label { display: inline-flex; gap: 8px; align-items: center; font-size: 15px; cursor: pointer; }
+.controls input { width: 18px; height: 18px; accent-color: var(--accent); }
+button.reset { font: 600 14px var(--font-body); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px; cursor: pointer; }
+button.reset:focus-visible, .controls input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.sw { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+
+.figure { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+.figure svg { display: block; width: 100%; height: auto; }
+.cuts { display: grid; grid-template-columns: 1fr 1.45fr; gap: 16px; }
+@media (max-width: 760px) { .cuts { grid-template-columns: 1fr; } }
+.cuts > * { min-width: 0; }
+.cuts .figure svg { min-width: 300px; }
+
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; min-width: 680px; font-size: 15px; }
+th, td { text-align: left; padding: 8px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+thead th { border-top: 0; font: 600 12px var(--font-mono); text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); background: var(--bg); }
+td.no { font: 700 15px var(--font-mono); color: var(--accent); }
+td.m { font-family: var(--font-mono); font-size: 13px; white-space: nowrap; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tbody tr[data-part] { cursor: default; }
+tbody tr[data-part]:hover, tbody tr[data-part]:focus-within { background: var(--bg); }
+.mk { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.6px; padding: 3px 5px; border-radius: 4px; color: var(--c-opt); border: 1px solid var(--c-opt); white-space: nowrap; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+@media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+.two > * { min-width: 0; }
+.note { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 8px; font-size: 15px; }
+.note ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.small table { min-width: 0; }
+.verdict { border-left: 4px solid var(--ok); background: var(--ok-bg); padding: 12px 16px; border-radius: 0 8px 8px 0; display: grid; gap: 6px; }
+.verdict b { font-family: var(--font-head); font-size: 20px; }
+.verdict.w { border-left-color: var(--warn); background: var(--warn-bg); }
+footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 14px; }
+</style>
+<style>
+.strip { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.views { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 760px) { .views { grid-template-columns: repeat(2, 1fr); } }
+.views figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: grid; gap: 8px; align-content: start; }
+.views img { width: 100%; height: auto; display: block; }
+.views figcaption { font-size: 14px; color: var(--muted); }
+.views figcaption b { color: var(--ink); font-family: var(--font-head); font-size: 17px; display: block; }
+.wide { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 8px; }
+.wide img { width: 100%; height: auto; display: block; }
+.wide figcaption { font-size: 14px; color: var(--muted); }
+.files { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.file { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 6px; }
+.file code { font: 600 14px var(--font-mono); color: var(--accent); overflow-wrap: anywhere; }
+.file b { font: 700 24px/1.1 var(--font-head); }
+.file span { color: var(--muted); font-size: 14px; }
+tbody tr[data-no] { cursor: default; }
+tbody tr[data-no]:hover, tbody tr[data-no]:focus-within { background: var(--bg); }
+</style>
+
+<main class="wrap">
+  <header>
+    <p class="eyebrow">ESP32-S3 · iki ayaklı masa robotu · basılacak gövde</p>
+    <h1>Masa Robotu Prototipi</h1>
+    <p class="lead">Kablolar eski kutuya sığmadığı için gövde büyütüldü. İlk sürüm sadeleştirildi: kenar, hareket ve dokunma sensörü ile güneş paneli şimdilik yok. Modeldeki beyaz parçalar basılacak dosyaların kendisi; servolar ve kartlar gerçek ölçüleriyle yerleştirildi, çakışma ve hareket hesapla kontrol edildi.</p>
+    <span class="draft">Büyük gövde · sadeleştirilmiş 1. sürüm</span>
+  </header>
+
+  <section aria-label="Özet">
+    <div class="strip">
+      <div class="stat"><b>85 × 65 × 125</b><span>robot ölçüsü, mm (en × derinlik × boy)</span></div>
+      <div class="stat"><b>≈%%MASS%% g</b><span>robotun ağırlığı, çizimden hesap</span></div>
+      <div class="stat"><b>%%CZ%% mm</b><span>ağırlık merkezinin masadan yüksekliği</span></div>
+      <div class="stat"><b>%%M04%%×</b><span>bilek servosu payı, normal yürüyüş</span></div>
+      <div class="stat"><b>1 sa 35 dk · 44 g</b><span>yeni gövde ve kapağın baskısı; bacak ve ayaklar aynı</span></div>
+      <div class="stat"><b>0</b><span>çakışan parça, hareket ederken dahil</span></div>
+    </div>
+  </section>
+
+  <section id="model">
+    <h2>3 boyutlu model</h2>
+    <p class="sub">Fareyle ya da parmakla çevirin, tekerlekle ya da iki parmakla yakınlaştırın. Aşağıdaki tabloda bir satırın üstüne gelince o parça modelde parlar.</p>
+    <div class="controls">
+      <label for="tLid"><input type="checkbox" id="tLid" checked> Kapak</label>
+      <label for="tGlass"><input type="checkbox" id="tGlass"> Gövdenin içini göster</label>
+      <label for="tCut"><input type="checkbox" id="tCut"> Ortadan kes</label>
+      <label for="tBeam" style="display:none"><input type="checkbox" id="tBeam"> Kenar sensörünün bakışı</label>
+      <label for="tWalk"><input type="checkbox" id="tWalk"> Kalçaları çevir</label>
+      <button type="button" class="reset" id="reset">Görünümü sıfırla</button>
+    </div>
+    <div class="viewer" id="viewer"><div class="fallback" id="fallback">3 boyutlu model yükleniyor. Görünmezse aşağıdaki resimler aynı robotu gösteriyor.</div></div>
+    <div class="legend">
+      <span><i class="sw" style="background:#E3E6E1;border:1px solid var(--line)"></i>basılan parçalar</span>
+      <span><i class="sw" style="background:var(--c-servo)"></i>servolar</span>
+      <span><i class="sw" style="background:var(--c-power)"></i>güç (pil, şarj, anahtar)</span>
+      <span><i class="sw" style="background:var(--c-brain)"></i>ESP32 kartı</span>
+      <span><i class="sw" style="background:var(--c-wire);opacity:.6"></i>kablo payı</span>
+      <span><i class="sw" style="background:var(--c-sound)"></i>ses</span>
+      <span><i class="sw" style="background:var(--c-face)"></i>ekran</span>
+      <span><i class="sw" style="background:var(--c-opt)"></i>sensörler</span>
+    </div>
+  </section>
+
+  <section id="dis">
+    <h2>Dış görünüş</h2>
+    <p class="sub">Basılacak dosyaların dört yandan görüntüsü.</p>
+    <div class="views">
+      <figure><img src="%%IMG_ON%%" alt="Robot önden: ortada ekran penceresi, sağ altta mikrofon deliği, iki bacak ve ayak"><figcaption><b>Önden</b>Ekran penceresi ve mikrofon deliği. Alt pahdaki küçük pencere bu sürümde boş.</figcaption></figure>
+      <figure><img src="%%IMG_SOL%%" alt="Robot soldan: yan duvarda hoparlör ızgarası"><figcaption><b>Soldan</b>Hoparlör ızgarası.</figcaption></figure>
+      <figure><img src="%%IMG_SAG%%" alt="Robot sağdan: arka üstte şarj USB-C penceresi, ön üstte ESP32 USB çentiği, arka altta ana anahtar deliği"><figcaption><b>Sağdan</b>Arka üstte şarj USB-C'si, ön üstte ESP32'nin USB'si, arka altta ana anahtar. Ortadaki halka şimdilik süs.</figcaption></figure>
+      <figure><img src="%%IMG_ARKA%%" alt="Robot arkadan: şarj modülünün havalandırma yarıkları"><figcaption><b>Arkadan</b>Şarj modülünün havalandırması. Küçük yuvarlak delik bu sürümde boş.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="baski">
+    <h2>Basılacak parçalar</h2>
+    <div class="files">
+      <div class="file"><code>3_govde_kapak_buyuk.3mf</code><b>1 sa 35 dk · 44,4 g</b><span>Yeni büyük gövde ve kapak, tek tablada. Bacaklar ve ayaklar değişmedi, daha önce bastıkların kullanılır.</span></div>
+    </div>
+    <figure class="wide"><img src="%%IMG_BASKI%%" alt="Tabladaki baskı yönleri: gövde tabanı aşağıda, kapak üst yüzü aşağıda, bacaklar üst plakası aşağıda, ayaklar tabanı aşağıda, en sağda deneme parçası"><figcaption>Tabladaki yönleri: gövde tabanı, kapak dış yüzü, bacaklar üst plakası, ayaklar tabanı aşağıda. En sağda deneme parçası.</figcaption></figure>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Parça</th><th>Ölçü (mm)</th><th>Nasıl basılır</th><th style="text-align:right">Ağırlık</th></tr></thead>
+        <tbody>
+          <tr><td>Gövde</td><td class="m">85 × 64,8 × 79,4</td><td>Tabanı aşağıda, üstü açık. Duvarlar 1 mm, taban 1,6 mm. Ön alt köşe 45° pah.</td><td class="num">%%G_GOVDE%% g</td></tr>
+          <tr><td>Kapak</td><td class="m">87,3 × 67,1 × 5,2</td><td>Dış yüzü aşağıda. Dıştan 4 mm etekle gövdeye geçer.</td><td class="num">%%G_KAPAK%% g</td></tr>
+          <tr><td>Bacak (2, aynalı)</td><td class="m">30 × 23,6 × 35,8</td><td>Üst plakası aşağıda. Bilek servosunu iki yandan tutar, üstte kalça kolunun yuvası.</td><td class="num">%%G_BACAK%% g</td></tr>
+          <tr><td>Ayak (2, aynalı)</td><td class="m">30 × 46 × 32,5</td><td>Tabanı aşağıda. Önündeki kanatta bilek kolunun yuvası.</td><td class="num">%%G_AYAK%% g</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figure class="wide"><img src="%%IMG_DILIM%%" alt="Dilimlenmiş tablanın iki katmanı: ilk katmanda gövde tabanı kalça delikleriyle, kapak, ayak tabanları, bacak plakaları ve panel ayakları; 30 mm'de gövde duvarları, bacak duvarları ve ayak kanatları"><figcaption>Slicer'ın çıkardığı yol: kırmızı dış duvar, turuncu iç duvar, yeşil dolgu. Gövde duvarları iki sıra ve aradaki ince dolguyla tam dolu (1,07 mm).</figcaption></figure>
+    <div class="note">
+      <h3>Ayarlar ve kontrol</h3>
+      <ul>
+        <li>Kobra X 0,4 nozul, Slicer'ın varsayılan 0,20 mm ayarı (2 duvar, %15 dolgu, parçalar hafif kalsın diye), senin "güvenli" filament ayarın (212 °C), destek yok, dokulu PEI tabla.</li>
+        <li>Destek gerekmiyor: sarkan yerler 45° pah ya da en fazla 25 mm'lik köprüler (ekran penceresinin üstü gibi).</li>
+        <li>Servo ölçüsü üreticiye göre değiştiği için yuvalar 0,3 mm boşluklu, kol yuvalarının uçları açık. Kollar sıcak silikon ya da Japon yapıştırıcıyla sabitlenir.</li>
+        <li>ESP32 kartının boyu kaynaklara göre 63,5–70 mm; sağ duvardaki çentik ve kapak hepsine uyuyor.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="ic">
+    <h2>İç yerleşim</h2>
+    <p class="sub">Numaralar 3 boyutlu modeldeki parçalarla aynı. Satırın üstüne gelince o parça modelde parlar; "Gövdenin içini göster" ya da "Ortadan kes" açıkken daha iyi görünür.</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>No</th><th>Parça</th><th>Nerede</th><th>Ölçü (mm)</th><th style="text-align:right">Ağırlık</th></tr></thead>
+        <tbody id="rows">
+%%ROWS%%
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="denge">
+    <h2>Yürüyüş ve denge</h2>
+    <div class="two">
+      <div class="note">
+        <h3>Çizimden çıkan değerler</h3>
+        <ul>
+          <li><b>Ağırlık:</b> ≈%%MASS%% g. Basılan parçalar: gövde %%G_GOVDE%% g, kapak %%G_KAPAK%% g, her bacak %%G_BACAK%% g, her ayak %%G_AYAK%% g.</li>
+          <li><b>Ağırlık merkezi:</b> masadan %%CZ%% mm yukarıda, ortadan %%CY%% mm arkada.</li>
+          <li><b>Yana yatış:</b> ağırlık bir ayağın üstüne gelsin diye gövde %%THETA%%° yatıyor; havadaki ayak %%SWING%% mm kalkıyor.</li>
+          <li><b>Devrilme:</b> iki ayaktayken öne %%T_ON%%°, arkaya %%T_ARKA%%°, yana %%T_YAN%%° eğilince.</li>
+          <li><b>Kalça dönüşü:</b> ±30° dönerken bacak gövdeye ve servoya değmiyor. Bacak üstü ile gövde altı arası 3,6 mm.</li>
+          <li><b>Kalçalar ters yöne dönerken:</b> ayak uçları içe %%OPP_IN%%°'de, dışa %%OPP_OUT%%°'da birbirine değiyor; yazılım 15° ve 27°'de durduracak. Aynı yöne dönüşte sınır yok.</li>
+          <li><b>Bilek:</b> bacakla ayak arası 40°'ye kadar hiçbir yere değmiyor.</li>
+          <li><b>Kalça servosu</b> gövdeyi döndürmek için gücünün %%%HIPLOAD%%'sını kullanıyor.</li>
+        </ul>
+      </div>
+      <div class="tbl small">
+        <table>
+          <thead><tr><th>Ağırlığı bir ayağa aktarma</th><th>Pil dolu</th><th>Pil azken</th></tr></thead>
+          <tbody>
+            <tr><td>0,5 sn · yavaş</td><td>%%M05%%×</td><td>%%M05L%%×</td></tr>
+            <tr><td>0,4 sn · normal</td><td>%%M04%%×</td><td>%%M04L%%×</td></tr>
+            <tr><td>0,3 sn · hızlı, dans</td><td>%%M03%%×</td><td>%%M03L%%×</td></tr>
+            <tr><td>0,25 sn · kullanılmayacak</td><td>%%M025%%×</td><td>%%M025L%%×</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="verdict">
+      <b>Yürür; normal yürüyüşte %%M04%%× pay</b>
+      <span>Servo gücünün yarısından fazla zorlanırsa ısınır ve titrer; hedef en az 2×. Normal yürüyüşte ağırlık 0,4 sn'de, pil azalınca 0,5 sn'de aktarılacak.</span>
+    </div>
+  </section>
+
+  <footer>Prototip, 7. sürüm · 21 Kasım 2026 · Gövde büyütüldü (eski 75 × 59 × 61 mm), ilk sürüm sadeleştirildi; model basılacak dosyaların kendisinden. Bağlantılar ve takma sırası: <a href="#">Masa Robotu Bağlantı Planı</a>. Servo ve kart ölçüleri üretici ve mağaza değerlerinden; parçalar gelince deneme parçasıyla doğrulanacak.</footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function () {
+  var OBJS = %%OBJS%%;
+  var BEAM = %%BEAM%%;
+  var HIP = %%HIP%%;
+  var ROWNAMES = %%ROWNAMES%%;
+  var viewer = document.getElementById('viewer');
+  var fallback = document.getElementById('fallback');
+  if (!window.THREE || !THREE.OrbitControls) { fallback.textContent = '3 boyutlu model yüklenemedi. Aşağıdaki resimler aynı robotu gösteriyor.'; return; }
+  var renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch (e) { fallback.textContent = 'Bu cihazda 3 boyutlu görüntü açılamadı. Aşağıdaki resimler aynı robotu gösteriyor.'; return; }
+  fallback.remove();
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.localClippingEnabled = true;
+  viewer.appendChild(renderer.domElement);
+  var scene = new THREE.Scene();
+  function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function applyBg() { scene.background = new THREE.Color(cssVar('--viewer') || '#E8EDE6'); }
+  applyBg();
+  var camera = new THREE.PerspectiveCamera(30, 1, 1, 3000);
+  var START = new THREE.Vector3(-190, 150, 250);
+  camera.position.copy(START);
+  var controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.target.set(0, 58, 0); controls.enableDamping = true; controls.minDistance = 110; controls.maxDistance = 700; controls.update();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 0.8));
+  var dl = new THREE.DirectionalLight(0xffffff, 0.55); dl.position.set(-120, 260, 200); scene.add(dl);
+  var grid = new THREE.GridHelper(300, 30, 0x889988, 0xb8c2bb); grid.material.opacity = 0.45; grid.material.transparent = true; scene.add(grid);
+
+  var cut = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0);   // three x = -dünya x: robotun sol yarısını keser
+  var groups = { legR: new THREE.Group(), legL: new THREE.Group() };
+  var pivR = new THREE.Group(), pivL = new THREE.Group();
+  pivR.position.set(-HIP[0], 0, HIP[1]); pivL.position.set(HIP[0], 0, HIP[1]);
+  groups.legR.position.set(HIP[0], 0, -HIP[1]); groups.legL.position.set(-HIP[0], 0, -HIP[1]);
+  pivR.add(groups.legR); pivL.add(groups.legL); scene.add(pivR); scene.add(pivL);
+  var shellMats = [], lidObjs = [], byNo = {};
+  OBJS.forEach(function (o) {
+    var gi = new THREE.BufferGeometry();
+    gi.setAttribute('position', new THREE.Float32BufferAttribute(o.v, 3)); gi.setIndex(o.f);
+    var g = gi.toNonIndexed(); g.computeVertexNormals();
+    var printed = (o.c === '#EEF0EC');
+    var mat = new THREE.MeshLambertMaterial({ color: o.c, side: THREE.DoubleSide, transparent: o.n.indexOf('esp_pin_row') === 0, opacity: o.n.indexOf('esp_pin_row') === 0 ? 0.4 : 1 });
+    var mesh = new THREE.Mesh(g, mat);
+    var holder = scene;
+    if (o.k === 'legR') holder = groups.legR; else if (o.k === 'legL') holder = groups.legL;
+    holder.add(mesh);
+    if (printed || o.n === 'panel') {
+      var e = new THREE.LineSegments(new THREE.EdgesGeometry(gi, 30), new THREE.LineBasicMaterial({ color: 0x4f5b55, transparent: true, opacity: 0.5 }));
+      holder.add(e);
+      if (o.k === 'shell' || o.k === 'lid') { shellMats.push(mat); shellMats.push(e.material); }
+      if (o.k === 'lid') { lidObjs.push(mesh); lidObjs.push(e); }
+    }
+    if (o.no) { (byNo[o.no] = byNo[o.no] || []).push(mesh); }
+  });
+  // kenar sensörünün bakışı
+  var beam = new THREE.Group(); scene.add(beam); beam.visible = false;
+  var pts = [new THREE.Vector3(-BEAM.a[0], BEAM.a[1], BEAM.a[2]), new THREE.Vector3(-BEAM.b[0], BEAM.b[1], BEAM.b[2])];
+  var line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: 0x19A8B8, dashSize: 5, gapSize: 4 }));
+  line.computeLineDistances(); beam.add(line);
+  var dot = new THREE.Mesh(new THREE.CircleGeometry(5, 24), new THREE.MeshBasicMaterial({ color: 0x19A8B8 }));
+  dot.rotation.x = -Math.PI / 2; dot.position.set(-BEAM.b[0], 0.6, BEAM.b[2]); beam.add(dot);
+
+  function resize() { var w = viewer.clientWidth, h = viewer.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(viewer); else window.addEventListener('resize', resize);
+  resize();
+  var walk = false, t0 = performance.now();
+  function loop(t) {
+    if (walk) { var a = Math.sin((t - t0) / 1000 * Math.PI) * 20 * Math.PI / 180; pivR.rotation.y = a; pivL.rotation.y = a; }
+    controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  function setShell() {
+    var glass = document.getElementById('tGlass').checked, c = document.getElementById('tCut').checked;
+    shellMats.forEach(function (m) { m.transparent = true; m.opacity = glass ? (m.isLineBasicMaterial ? 0.35 : 0.18) : (m.isLineBasicMaterial ? 0.5 : 1); m.depthWrite = !glass; m.clippingPlanes = c ? [cut] : []; m.needsUpdate = true; });
+  }
+  document.getElementById('tLid').addEventListener('change', function (e) { lidObjs.forEach(function (m) { m.visible = e.target.checked; }); });
+  document.getElementById('tGlass').addEventListener('change', setShell);
+  document.getElementById('tCut').addEventListener('change', setShell);
+  document.getElementById('tBeam').addEventListener('change', function (e) { beam.visible = e.target.checked; });
+  document.getElementById('tWalk').addEventListener('change', function (e) { walk = e.target.checked; t0 = performance.now(); if (!walk) { pivR.rotation.y = 0; pivL.rotation.y = 0; } });
+  document.getElementById('reset').addEventListener('click', function () { camera.position.copy(START); controls.target.set(0, 58, 0); controls.update(); });
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+  if (mq.addEventListener) mq.addEventListener('change', applyBg);
+  new MutationObserver(applyBg).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  document.querySelectorAll('#rows tr').forEach(function (tr) {
+    var no = +tr.querySelector('td.no').textContent; tr.setAttribute('data-no', no); tr.tabIndex = 0;
+    function set(h) { (byNo[no] || []).forEach(function (m) { if (m.material.emissive) m.material.emissive.setHex(h); }); }
+    tr.addEventListener('mouseenter', function () { set(0x776600); }); tr.addEventListener('mouseleave', function () { set(0); });
+    tr.addEventListener('focus', function () { set(0x776600); }); tr.addEventListener('blur', function () { set(0); });
+  });
+})();
+</script>

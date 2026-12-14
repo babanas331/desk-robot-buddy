@@ -1,0 +1,148 @@
+{
+ "ic_cakisma_esp63.5x28.0_sira22.86": [],
+ "ic_cakisma_esp63.5x28.0_sira25.4": [],
+ "ic_cakisma_esp69.0x25.4_sira22.86": [],
+ "ic_cakisma_esp70.0x28.0_sira25.4": [],
+ "kapak_govde_kesisim": 0.0,
+ "kapak_govde_bosluk": 0.0,
+ "servo_yuva": {
+  "d6.5_sag": {
+   "kalca_govde": 0.0,
+   "kalca_kol_bacak": 0.0,
+   "kalca_bacak": 0.0,
+   "bilek_bacak": 0.0,
+   "bilek_kol_ayak": 0.0,
+   "bilek_ayak": 0.0,
+   "bacak_govde": 0.0,
+   "bacak_ust_bosluk": 1.1,
+   "ayak_bacak": 0.0
+  },
+  "d6.5_sol": {
+   "kalca_govde": 0.0,
+   "kalca_kol_bacak": 0.0,
+   "kalca_bacak": 0.0,
+   "bilek_bacak": 0.0,
+   "bilek_kol_ayak": 0.0,
+   "bilek_ayak": 0.0,
+   "bacak_govde": 0.0,
+   "bacak_ust_bosluk": 1.1,
+   "ayak_bacak": 0.0
+  },
+  "d9.0_sag": {
+   "kalca_govde": 0.0,
+   "kalca_kol_bacak": 0.0,
+   "kalca_bacak": 0.0,
+   "bilek_bacak": 0.0,
+   "bilek_kol_ayak": 0.0,
+   "bilek_ayak": 0.0,
+   "bacak_govde": 0.0,
+   "bacak_ust_bosluk": 3.6,
+   "ayak_bacak": 0.0
+  },
+  "d9.0_sol": {
+   "kalca_govde": 0.0,
+   "kalca_kol_bacak": 0.0,
+   "kalca_bacak": 0.0,
+   "bilek_bacak": 0.0,
+   "bilek_kol_ayak": 0.0,
+   "bilek_ayak": 0.0,
+   "bacak_govde": 0.0,
+   "bacak_ust_bosluk": 3.6,
+   "ayak_bacak": 0.0
+  },
+  "d12.0_sag": {
+   "kalca_govde": 0.0,
+   "kalca_kol_bacak": 0.0,
+   "kalca_bacak": 0.0,
+   "bilek_bacak": 0.0,
+   "bilek_kol_ayak": 0.0,
+   "bilek_ayak": 0.0,
+   "bacak_govde": 0.0,
+   "bacak_ust_bosluk": 6.6,
+   "ayak_bacak": 0.0
+  },
+  "d12.0_sol": {
+   "kalca_govde": 0.0,
+   "kalca_kol_bacak": 0.0,
+   "kalca_bacak": 0.0,
+   "bilek_bacak": 0.0,
+   "bilek_kol_ayak": 0.0,
+   "bilek_ayak": 0.0,
+   "bacak_govde": 0.0,
+   "bacak_ust_bosluk": 6.6,
+   "ayak_bacak": 0.0
+  }
+ },
+ "kalca_donus_carpma": {
+  "d6.5": [],
+  "d9.0": []
+ },
+ "bacaklar_birbirine": {
+  "ayni_yon_ilk_carpma": null,
+  "ice_ilk_carpma": 17,
+  "disa_ilk_carpma": 29
+ },
+ "bilek_donus_carpma": {
+  "d6.5": [],
+  "d9.0": [],
+  "d12.0": []
+ },
+ "bacak_eksen_alti_max_yaricap": 12.6,
+ "ayak_tabani_ustu": 1.8,
+ "olculer": {
+  "govde": [
+   85.0,
+   64.8,
+   79.4
+  ],
+  "z0": 44.85,
+  "zt": 124.25,
+  "kapak_ust": 125.45,
+  "panel_ust": 131.45,
+  "bacak_ust": 41.25,
+  "kalca_bosluk_nom": 3.6
+ },
+ "kutle": {
+  "toplam": 214.5,
+  "agirlik_merkezi": [
+   -0.1,
+   -4.1,
+   66.7
+  ],
+  "I_kgm2": [
+   "3.14e-04",
+   "3.64e-04",
+   "1.91e-04"
+  ],
+  "baskili": {
+   "govde": 39.2,
+   "kapak": 9.8,
+   "bacak_sag": 4.0,
+   "bacak_sol": 4.0,
+   "ayak_sag": 4.0,
+   "ayak_sol": 4.0
+  }
+ },
+ "yurume_payi": {
+  "3.4": {
+   "0.25": 1.37,
+   "0.3": 1.7,
+   "0.4": 2.17,
+   "0.5": 2.47
+  },
+  "3.0": {
+   "0.25": 1.15,
+   "0.3": 1.44,
+   "0.4": 1.87,
+   "0.5": 2.15
+  }
+ },
+ "yatma_acisi": 22.4,
+ "devrilme": {
+  "yana": 28.3,
+  "one": 20.6,
+  "arkaya": 17.4
+ },
+ "havadaki_ayak_mm": 11.5,
+ "kalca_yuku_%": 5.3
+}

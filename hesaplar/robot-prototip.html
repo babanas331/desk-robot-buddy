@@ -1,0 +1,601 @@
+<title>Masa Robotu Prototipi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Layout: same bench-sheet system as the wiring plan; a 3D model on top, measured drawings and the placement table below */
+:root {
+  --bg: #F3F5F1;
+  --panel: #FFFFFF;
+  --ink: #18201C;
+  --muted: #56635C;
+  --line: #D6DDD7;
+  --accent: #0E6B53;
+  --viewer: #E8EDE6;
+  --shell: #FFFFFF;
+  --solar: #24406E;
+  --screen: #141A18;
+  --eye: #8FF0D0;
+  --leg: #D9DED7;
+  --c-pla: #B9C1BA;
+  --c-servo: #3D6FB6;
+  --c-power: #D9534F;
+  --c-brain: #2E9E6A;
+  --c-wire: #B04AC0;
+  --c-face: #2A3330;
+  --c-sound: #E59A2F;
+  --c-opt: #19A8B8;
+  --warn: #9A6212;
+  --warn-bg: #FBEFD9;
+  --ok: #1E7F49;
+  --ok-bg: #E2F2E8;
+  --font-head: "Barlow Semi Condensed", "Arial Narrow", Arial, sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101412; --panel: #171D1A; --ink: #E5ECE7; --muted: #9AA8A0; --line: #2B3430; --accent: #43C29A;
+    --viewer: #1B2320; --shell: #1F2724; --solar: #3A5C96; --screen: #0B0F0D; --eye: #8FF0D0; --leg: #2F3834;
+    --c-pla: #6E7973; --c-face: #5B6862;
+    --warn: #F2B84B; --warn-bg: #3A2D12; --ok: #5BD394; --ok-bg: #15301F;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101412; --panel: #171D1A; --ink: #E5ECE7; --muted: #9AA8A0; --line: #2B3430; --accent: #43C29A;
+  --viewer: #1B2320; --shell: #1F2724; --solar: #3A5C96; --screen: #0B0F0D; --eye: #8FF0D0; --leg: #2F3834;
+  --c-pla: #6E7973; --c-face: #5B6862;
+  --warn: #F2B84B; --warn-bg: #3A2D12; --ok: #5BD394; --ok-bg: #15301F;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 16px/1.55 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+}
+.wrap { max-width: 1000px; margin: 0 auto; display: grid; gap: 44px; }
+.wrap > * { min-width: 0; }
+h1, h2, h3 { font-family: var(--font-head); text-wrap: balance; margin: 0; line-height: 1.1; }
+h1 { font-size: clamp(32px, 6vw, 48px); font-weight: 700; }
+h2 { font-size: 28px; font-weight: 700; }
+h3 { font-size: 20px; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent); }
+header { display: grid; gap: 12px; }
+.lead { color: var(--muted); font-size: 18px; }
+.draft { font: 600 12px/1 var(--font-mono); letter-spacing: 0.8px; text-transform: uppercase; color: var(--warn); background: var(--warn-bg); border-radius: 4px; padding: 6px 9px; width: fit-content; }
+section { display: grid; gap: 16px; min-width: 0; }
+.sub { color: var(--muted); }
+.strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.stat { background: var(--panel); padding: 14px 16px; display: grid; gap: 4px; }
+.stat b { font: 700 26px/1.1 var(--font-head); font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: 14px; }
+
+.viewer { position: relative; background: var(--viewer); border: 1px solid var(--line); border-radius: 8px; height: min(70vh, 560px); min-height: 360px; overflow: hidden; }
+.viewer canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.viewer .fallback { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); padding: 24px; text-align: center; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.controls label { display: inline-flex; gap: 8px; align-items: center; font-size: 15px; cursor: pointer; }
+.controls input { width: 18px; height: 18px; accent-color: var(--accent); }
+button.reset { font: 600 14px var(--font-body); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px; cursor: pointer; }
+button.reset:focus-visible, .controls input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.sw { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+
+.figure { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+.figure svg { display: block; width: 100%; height: auto; }
+.cuts { display: grid; grid-template-columns: 1fr 1.45fr; gap: 16px; }
+@media (max-width: 760px) { .cuts { grid-template-columns: 1fr; } }
+.cuts > * { min-width: 0; }
+.cuts .figure svg { min-width: 300px; }
+svg .table { stroke: var(--muted); stroke-width: 2; }
+svg .shell { fill: var(--shell); stroke: var(--muted); stroke-width: 2; stroke-dasharray: 6 5; }
+svg .part { stroke: var(--panel); stroke-width: 1.5; }
+svg .part.outer { opacity: 0.55; }
+svg .part.opt { stroke-dasharray: 4 3; stroke: var(--ink); }
+svg .g-pla { fill: var(--c-pla); } svg .g-servo { fill: var(--c-servo); } svg .g-power { fill: var(--c-power); }
+svg .g-brain { fill: var(--c-brain); } svg .g-wire { fill: var(--c-wire); opacity: 0.35; } svg .g-face { fill: var(--c-face); }
+svg .g-sound { fill: var(--c-sound); } svg .g-opt { fill: var(--c-opt); }
+svg .badge circle { fill: var(--panel); stroke: var(--ink); stroke-width: 1.5; }
+svg .badge text { fill: var(--ink); font: 600 12px var(--font-mono); }
+svg .badge.opt circle { stroke: var(--c-opt); stroke-dasharray: 3 2; }
+svg .beam { stroke: var(--c-opt); stroke-width: 3; stroke-dasharray: 8 6; }
+svg .beam-dot { fill: var(--c-opt); }
+svg .lbl { fill: var(--muted); font: 600 13px var(--font-mono); }
+svg .cap { fill: var(--muted); font: 400 13px var(--font-mono); }
+/* exterior */
+svg .x-body { fill: var(--shell); stroke: var(--ink); stroke-width: 2.5; }
+svg .x-solar { fill: var(--solar); stroke: var(--ink); stroke-width: 2; }
+svg .x-cell { stroke: var(--panel); stroke-width: 1; opacity: 0.45; }
+svg .x-screen { fill: var(--screen); stroke: var(--ink); stroke-width: 2; }
+svg .x-eye { fill: var(--eye); }
+svg .x-grille { stroke: var(--muted); stroke-width: 3; stroke-linecap: round; }
+svg .x-hole { fill: var(--ink); }
+svg .x-leg { fill: var(--leg); stroke: var(--ink); stroke-width: 2; }
+svg .x-detail { fill: var(--panel); stroke: var(--ink); stroke-width: 1.8; }
+svg .x-switch { fill: var(--ink); }
+svg .x-vent { stroke: var(--muted); stroke-width: 3; stroke-linecap: round; }
+svg .x-touch { fill: none; stroke: var(--c-opt); stroke-width: 2; stroke-dasharray: 4 3; }
+svg .x-tof { fill: var(--c-opt); }
+svg .x-bevel { fill: var(--leg); stroke: var(--ink); stroke-width: 2; }
+svg .x-window { fill: var(--screen); stroke: var(--c-opt); stroke-width: 2; }
+svg .x-mouth { fill: none; stroke: var(--eye); stroke-width: 4; stroke-linecap: round; }
+svg .x-cap { fill: var(--ink); font: 600 15px var(--font-head); }
+svg .x-note { fill: var(--muted); font: 400 12px var(--font-mono); }
+
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; min-width: 680px; font-size: 15px; }
+th, td { text-align: left; padding: 8px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+thead th { border-top: 0; font: 600 12px var(--font-mono); text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); background: var(--bg); }
+td.no { font: 700 15px var(--font-mono); color: var(--accent); }
+td.m { font-family: var(--font-mono); font-size: 13px; white-space: nowrap; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tbody tr[data-part] { cursor: default; }
+tbody tr[data-part]:hover, tbody tr[data-part]:focus-within { background: var(--bg); }
+.mk { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.6px; padding: 3px 5px; border-radius: 4px; color: var(--c-opt); border: 1px solid var(--c-opt); white-space: nowrap; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+@media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+.two > * { min-width: 0; }
+.note { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 8px; font-size: 15px; }
+.note ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.small table { min-width: 0; }
+.verdict { border-left: 4px solid var(--ok); background: var(--ok-bg); padding: 12px 16px; border-radius: 0 8px 8px 0; display: grid; gap: 6px; }
+.verdict b { font-family: var(--font-head); font-size: 20px; }
+.verdict.w { border-left-color: var(--warn); background: var(--warn-bg); }
+footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 14px; }
+</style>
+
+<main class="wrap">
+  <header>
+    <p class="eyebrow">ESP32-S3 · iki ayaklı masa robotu · prototip</p>
+    <h1>Masa Robotu Prototipi</h1>
+    <p class="lead">Robotun dış tasarımı ve bütün modüllerin, üç sensör dahil, gövdenin içinde nerede duracağı. Her parça gerçek ölçüsüyle yerleştirildi, çakışma ve ağırlık merkezi hesapla kontrol edildi.</p>
+    <span class="draft">Taslak · ölçüler parçalar gelince kumpasla kesinleşecek</span>
+  </header>
+
+  <section aria-label="Özet">
+    <div class="strip">
+      <div class="stat"><b>75 × 59 × 109</b><span>robot ölçüsü, mm (en × derinlik × boy)</span></div>
+      <div class="stat"><b>≈225 g</b><span>robotun ağırlığı, hesapla</span></div>
+      <div class="stat"><b>0</b><span>çakışan parça, fişler dahil</span></div>
+      <div class="stat"><b>61 mm</b><span>ağırlık merkezinin masadan yüksekliği</span></div>
+      <div class="stat"><b>2,1×</b><span>bilek servosu payı, normal yürüyüş</span></div>
+    </div>
+  </section>
+
+  <section id="model">
+    <h2>3 boyutlu model</h2>
+    <p class="sub">Fareyle ya da parmakla çevirin, tekerlekle ya da iki parmakla yakınlaştırın. Aşağıdaki tabloda bir satırın üstüne gelince o parça modelde parlar.</p>
+    <div class="controls">
+      <label for="tShell"><input type="checkbox" id="tShell" checked> Gövde kabuğu</label>
+      <label for="tOpt"><input type="checkbox" id="tOpt" checked> Sensörler</label>
+      <label for="tBeam"><input type="checkbox" id="tBeam" checked> Kenar sensörünün bakışı</label>
+      <button type="button" class="reset" id="reset">Görünümü sıfırla</button>
+    </div>
+    <div class="viewer" id="viewer"><div class="fallback" id="fallback">3 boyutlu model yükleniyor. Görünmezse aşağıdaki çizimler aynı yerleşimi gösteriyor.</div></div>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--c-servo)"></i>servolar</span>
+      <span><i class="sw" style="background:var(--c-power)"></i>güç (pil, şarj, anahtar, panel)</span>
+      <span><i class="sw" style="background:var(--c-brain)"></i>ESP32 kartı</span>
+      <span><i class="sw" style="background:var(--c-wire);opacity:.6"></i>kablo payı</span>
+      <span><i class="sw" style="background:var(--c-sound)"></i>ses</span>
+      <span><i class="sw" style="background:var(--c-face)"></i>ekran</span>
+      <span><i class="sw" style="background:var(--c-opt)"></i>sensörler (kenar, hareket, dokunma)</span>
+      <span><i class="sw" style="background:var(--c-pla)"></i>baskı parçaları</span>
+    </div>
+  </section>
+
+  <section id="dis">
+    <h2>Dış tasarım</h2>
+    <div class="figure">
+      <svg viewBox="0 0 1200 420" role="img" aria-label="Robotun önden, soldan, sağdan ve arkadan görünüşü: köşeleri yuvarlak kutu gövde, tepede küçük ayaklar üstünde güneş paneli, önde ekranda yüz, ön alt köşesi pahlı ve orada küçük bir sensör penceresi, sol yanda hoparlör ızgarası, sağda şarj ve programlama soketleri, ana anahtar ve dokunma noktası, arkada panel anahtarı ve havalandırma, iki bacak ve ayak">
+        <g>
+          <rect class="x-solar" x="51" y="46.8" width="198" height="9" rx="3"/>
+          <line class="x-cell" x1="100" y1="46.8" x2="100" y2="55.8"/><line class="x-cell" x1="150" y1="46.8" x2="150" y2="55.8"/><line class="x-cell" x1="200" y1="46.8" x2="200" y2="55.8"/>
+          <rect class="x-leg" x="69" y="55.8" width="12" height="9"/><rect class="x-leg" x="219" y="55.8" width="12" height="9"/>
+          <rect class="x-body" x="37.5" y="64.8" width="225" height="184.2" rx="18"/>
+          <path class="x-bevel" d="M37.5,207 H262.5 V231 Q262.5,249 244.5,249 H55.5 Q37.5,249 37.5,231 Z"/>
+          <rect class="x-window" x="135" y="222" width="30" height="12" rx="4"/>
+          <rect class="x-screen" x="111" y="88.5" width="78" height="57" rx="6"/>
+          <rect class="x-eye" x="126" y="98" width="16" height="26" rx="8"/>
+          <rect class="x-eye" x="158" y="98" width="16" height="26" rx="8"/>
+          <path class="x-mouth" d="M139,132 Q150,140 161,132"/>
+          <circle class="x-hole" cx="69" cy="159" r="3"/>
+          <rect class="x-leg" x="60" y="249" width="54" height="106" rx="8"/>
+          <rect class="x-leg" x="186" y="249" width="54" height="106" rx="8"/>
+          <rect class="x-leg" x="42" y="355" width="90" height="20" rx="8"/>
+          <rect class="x-leg" x="168" y="355" width="90" height="20" rx="8"/>
+          <text class="x-note" x="69" y="180" text-anchor="middle">mikrofon</text>
+          <text class="x-note" x="150" y="200" text-anchor="middle">sensör penceresi</text>
+          <text class="x-cap" x="150" y="405" text-anchor="middle">Önden</text>
+        </g>
+        <g>
+          <rect class="x-solar" x="351" y="46.8" width="198" height="9" rx="3"/>
+          <rect class="x-leg" x="369" y="55.8" width="12" height="9"/><rect class="x-leg" x="519" y="55.8" width="12" height="9"/>
+          <path class="x-body" d="M381.8,64.8 H518.2 Q538.2,64.8 538.2,84.8 V229 Q538.2,249 518.2,249 H403.8 L361.8,207 V84.8 Q361.8,64.8 381.8,64.8 Z"/>
+          <line class="x-grille" x1="428" y1="156" x2="460" y2="156"/>
+          <line class="x-grille" x1="424" y1="171" x2="464" y2="171"/>
+          <line class="x-grille" x1="424" y1="186" x2="464" y2="186"/>
+          <line class="x-grille" x1="424" y1="201" x2="464" y2="201"/>
+          <line class="x-grille" x1="428" y1="216" x2="460" y2="216"/>
+          <rect class="x-leg" x="399" y="249" width="102" height="106" rx="8"/>
+          <rect class="x-leg" x="387" y="355" width="138" height="20" rx="8"/>
+          <text class="x-note" x="444" y="140" text-anchor="middle">hoparlör</text>
+          <text class="x-note" x="352" y="226" text-anchor="end">pah</text>
+          <text class="x-cap" x="450" y="405" text-anchor="middle">Soldan</text>
+        </g>
+        <g>
+          <rect class="x-solar" x="651" y="46.8" width="198" height="9" rx="3"/>
+          <rect class="x-leg" x="669" y="55.8" width="12" height="9"/><rect class="x-leg" x="819" y="55.8" width="12" height="9"/>
+          <path class="x-body" d="M681.8,64.8 H818.2 Q838.2,64.8 838.2,84.8 V207 L796.2,249 H681.8 Q661.8,249 661.8,229 V84.8 Q661.8,64.8 681.8,64.8 Z"/>
+          <rect class="x-detail" x="669" y="84" width="10" height="27" rx="3"/>
+          <rect class="x-detail" x="760" y="74" width="26" height="12" rx="5"/>
+          <circle class="x-touch" cx="708" cy="112" r="17"/>
+          <rect class="x-switch" x="694" y="178" width="16" height="10" rx="2"/>
+          <rect class="x-switch" x="698.5" y="166" width="7" height="14" rx="3"/>
+          <rect class="x-leg" x="699" y="249" width="102" height="106" rx="8"/>
+          <rect class="x-leg" x="675" y="355" width="138" height="20" rx="8"/>
+          <text class="x-note" x="656" y="102" text-anchor="end">şarj</text>
+          <text class="x-note" x="773" y="102" text-anchor="middle">programlama</text>
+          <text class="x-note" x="708" y="146" text-anchor="middle">dokun</text>
+          <text class="x-note" x="702" y="206" text-anchor="middle">ana anahtar</text>
+          <text class="x-cap" x="750" y="405" text-anchor="middle">Sağdan</text>
+        </g>
+        <g>
+          <rect class="x-solar" x="951" y="46.8" width="198" height="9" rx="3"/>
+          <rect class="x-leg" x="969" y="55.8" width="12" height="9"/><rect class="x-leg" x="1119" y="55.8" width="12" height="9"/>
+          <rect class="x-body" x="937.5" y="64.8" width="225" height="184.2" rx="18"/>
+          <line class="x-vent" x1="958" y1="80" x2="958" y2="116"/><line class="x-vent" x1="972" y1="80" x2="972" y2="116"/><line class="x-vent" x1="986" y1="80" x2="986" y2="116"/><line class="x-vent" x1="1000" y1="80" x2="1000" y2="116"/><line class="x-vent" x1="1014" y1="80" x2="1014" y2="116"/>
+          <rect class="x-switch" x="1039.5" y="90" width="21" height="21" rx="3"/>
+          <rect class="x-leg" x="960" y="249" width="54" height="106" rx="8"/>
+          <rect class="x-leg" x="1086" y="249" width="54" height="106" rx="8"/>
+          <rect class="x-leg" x="942" y="355" width="90" height="20" rx="8"/>
+          <rect class="x-leg" x="1068" y="355" width="90" height="20" rx="8"/>
+          <text class="x-note" x="986" y="134" text-anchor="middle">havalandırma</text>
+          <text class="x-note" x="1066" y="104">panel</text>
+          <text class="x-cap" x="1050" y="405" text-anchor="middle">Arkadan</text>
+        </g>
+      </svg>
+    </div>
+    <div class="two">
+      <div class="note">
+        <h3>Görünüş</h3>
+        <ul>
+          <li><b>Gövde:</b> 75×59×61 mm, köşeleri yuvarlatılmış kutu. Yan ve üst duvarlar 1 mm (iki çizgi), taban 1,6 mm.</li>
+          <li><b>Şapka:</b> güneş paneli 66×66 mm, tepede 4 küçük ayağın üstünde, gövdeden 3 mm yukarıda. Güneşte ısınan panel PLA'ya değmez, arada hava dolaşır.</li>
+          <li><b>Yüz:</b> ekran ön yüzün ortasında; gözler ve ağız ekranda çiziliyor, konuşurken ağız oynar.</li>
+          <li><b>Ön alt köşe pahlı:</b> 14 mm'lik eğik yüzey. Kenar sensörü bunun arkasında; dışarıdan sadece küçük koyu bir pencere görünüyor.</li>
+          <li><b>Kulak:</b> hoparlör sol yanda, ızgarası yan yüzde.</li>
+          <li><b>Bacaklar:</b> 35 mm, ayaklar 46×30 mm, ağırlık merkezinin altına gelsin diye 6 mm arkaya alındı. Toplam boy ≈109 mm.</li>
+        </ul>
+      </div>
+      <div class="note">
+        <h3>Dışarıdan ulaşılanlar</h3>
+        <ul>
+          <li><b>Sağda:</b> arkaya yakın şarj USB-C'si, önde üstte programlama USB'si, altta ana anahtar, üst ortada "dokun" noktası.</li>
+          <li><b>Arkada:</b> panel anahtarı ve şarj modülünün arkasında havalandırma delikleri.</li>
+          <li><b>Önde:</b> mikrofon deliği sol altta, alt pahta sensör penceresi.</li>
+          <li><b>Solda:</b> hoparlör ızgarası.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+<section id="ic">
+    <h2>İç yerleşim</h2>
+    <p class="sub">Gövdenin içi iki kat: altta servolar, pil ve plaket, ağırlık aşağıda kalsın diye; üstte ESP32 kartı. Ekran ve mikrofon ön duvarda, hoparlör ve amfi sol yan duvarda, şarj modülü, 5 V modülü ve panel anahtarı arka duvarda, ana anahtar ile hareket ve dokunma sensörleri sağ duvarda, kenar sensörü ön alt köşede. Numaralar tabloyla eşleşiyor.</p>
+    <div class="cuts">
+      <div class="figure"><svg viewBox="0 0 384 518" role="img" aria-label="Önden kesit: gövdenin içindeki modüllerin yerleşimi">
+<line class="table" x1="0" y1="488.0" x2="384" y2="488.0"/>
+<rect class="shell" x="42.0" y="74.4" width="300.0" height="245.6" rx="14"/>
+<rect class="part g-power" x="226.0" y="84.0" width="112.0" height="68.0" rx="2"><title>TP4056 şarj (USB-C sağ yandan)</title></rect>
+<rect class="part g-power" x="180.0" y="108.0" width="24.0" height="28.0" rx="2"><title>Panel anahtarı (arka)</title></rect>
+<rect class="part g-power" x="62.0" y="172.4" width="260.0" height="140.0" rx="2"><title>LiPo 950 mAh (dik, arka duvarda)</title></rect>
+<rect class="part g-power" x="52.0" y="84.0" width="104.0" height="72.0" rx="2"><title>5 V modülü</title></rect>
+<rect class="part g-sound" x="46.0" y="160.0" width="12.0" height="76.0" rx="2"><title>Amfi MAX98357</title></rect>
+<rect class="part g-power" x="298.0" y="206.0" width="40.0" height="52.0" rx="2"><title>Ana anahtar (sağ yan)</title></rect>
+<rect class="part g-opt" x="330.0" y="80.0" width="8.0" height="116.0" rx="2"><title>Dokunma sensörü TTP223 (sağ yan, üst orta)</title></rect>
+<rect class="part g-wire" x="76.0" y="104.0" width="232.0" height="96.0" rx="2"><title>ESP32 kabloları (J1, arka sıra)</title></rect>
+<rect class="part g-power" x="148.0" y="208.0" width="88.0" height="104.0" rx="2"><title>Pertinaks 22×34, 22 pin, 1000 µF, fişler</title></rect>
+<rect class="part g-pla outer" x="48.0" y="464.0" width="120.0" height="24.0" rx="2"><title>Ayak (sol)</title></rect>
+<rect class="part g-servo" x="95.6" y="241.6" width="48.8" height="72.0" rx="2"><title>Kalça servosu MG90S (sol)</title></rect>
+<rect class="part g-pla outer" x="216.0" y="464.0" width="120.0" height="24.0" rx="2"><title>Ayak (sağ)</title></rect>
+<rect class="part g-servo" x="239.6" y="241.6" width="48.8" height="72.0" rx="2"><title>Kalça servosu MG90S (sağ)</title></rect>
+<rect class="part g-pla outer" x="72.0" y="320.0" width="72.0" height="140.0" rx="2"><title>Bacak (sol)</title></rect>
+<rect class="part g-servo" x="83.6" y="352.4" width="48.8" height="91.2" rx="2"><title>Bilek servosu MG90S (sol)</title></rect>
+<rect class="part g-pla outer" x="240.0" y="320.0" width="72.0" height="140.0" rx="2"><title>Bacak (sağ)</title></rect>
+<rect class="part g-servo" x="251.6" y="352.4" width="48.8" height="91.2" rx="2"><title>Bilek servosu MG90S (sağ)</title></rect>
+<rect class="part g-power" x="60.0" y="50.4" width="264.0" height="12.0" rx="2"><title>Güneş paneli (şapka, 3 mm ayaklar üstünde)</title></rect>
+<rect class="part g-sound" x="46.0" y="176.0" width="20.0" height="120.0" rx="2"><title>Hoparlör (sol yan, kulak)</title></rect>
+<rect class="part g-brain" x="54.0" y="84.8" width="276.0" height="19.2" rx="2"><title>ESP32-S3 kartı (pinler aşağıda)</title></rect>
+<rect class="part g-opt" x="326.0" y="108.0" width="12.0" height="84.0" rx="2"><title>Hareket sensörü MPU6050 (sağ iç duvar, ön)</title></rect>
+<rect class="part g-wire" x="76.0" y="104.0" width="232.0" height="96.0" rx="2"><title>ESP32 kabloları (J3, ön sıra)</title></rect>
+<rect class="part g-opt" x="142.0" y="266.8" width="100.0" height="44.0" rx="2"><title>Kenar sensörü VL53L0X (ön alt pahın arkası, 45° aşağı)</title></rect>
+<rect class="part g-face" x="137.4" y="88.4" width="109.2" height="111.2" rx="2"><title>OLED ekran (yüz, pinleri altta)</title></rect>
+<rect class="part g-sound" x="56.0" y="172.0" width="56.0" height="56.0" rx="2"><title>Mikrofon INMP441</title></rect>
+<g class="badge"><circle cx="120.0" cy="277.6" r="11"/><text x="120.0" y="282.1" text-anchor="middle">1</text></g>
+<g class="badge"><circle cx="264.0" cy="277.6" r="11"/><text x="264.0" y="282.1" text-anchor="middle">2</text></g>
+<g class="badge"><circle cx="168.0" cy="300.0" r="11"/><text x="168.0" y="304.5" text-anchor="middle">3</text></g>
+<g class="badge"><circle cx="96.0" cy="232.0" r="11"/><text x="96.0" y="236.5" text-anchor="middle">4</text></g>
+<g class="badge"><circle cx="192.0" cy="94.4" r="11"/><text x="192.0" y="98.9" text-anchor="middle">5</text></g>
+<g class="badge"><circle cx="224.0" cy="120.0" r="11"/><text x="224.0" y="124.5" text-anchor="middle">7</text></g>
+<g class="badge"><circle cx="72.0" cy="268.0" r="11"/><text x="72.0" y="272.5" text-anchor="middle">8</text></g>
+<g class="badge"><circle cx="76.0" cy="184.0" r="11"/><text x="76.0" y="188.5" text-anchor="middle">9</text></g>
+<g class="badge"><circle cx="108.0" cy="200.0" r="11"/><text x="108.0" y="204.5" text-anchor="middle">10</text></g>
+<g class="badge"><circle cx="256.0" cy="118.0" r="11"/><text x="256.0" y="122.5" text-anchor="middle">11</text></g>
+<g class="badge"><circle cx="128.0" cy="120.0" r="11"/><text x="128.0" y="124.5" text-anchor="middle">12</text></g>
+<g class="badge"><circle cx="308.0" cy="244.0" r="11"/><text x="308.0" y="248.5" text-anchor="middle">13</text></g>
+<g class="badge"><circle cx="192.0" cy="122.0" r="11"/><text x="192.0" y="126.5" text-anchor="middle">14</text></g>
+<g class="badge"><circle cx="228.0" cy="276.0" r="11"/><text x="228.0" y="280.5" text-anchor="middle">15</text></g>
+<g class="badge"><circle cx="308.0" cy="152.0" r="11"/><text x="308.0" y="156.5" text-anchor="middle">16</text></g>
+<g class="badge"><circle cx="320.0" cy="96.0" r="11"/><text x="320.0" y="100.5" text-anchor="middle">17</text></g>
+<text class="cap" x="192" y="510" text-anchor="middle">önden bakış · sol ← → sağ</text>
+</svg></div>
+      <div class="figure"><svg viewBox="0 0 580 518" role="img" aria-label="Yandan kesit: gövdenin içindeki modüllerin yerleşimi">
+<line class="table" x1="0" y1="488.0" x2="580" y2="488.0"/>
+<polygon class="shell" points="42.4,320.0 221.6,320.0 277.6,264.0 277.6,74.4 42.4,74.4"/>
+<rect class="part g-opt" x="72.0" y="80.0" width="64.0" height="116.0" rx="2"><title>Dokunma sensörü TTP223 (sağ yan, üst orta)</title></rect>
+<rect class="part g-opt" x="160.0" y="108.0" width="64.0" height="84.0" rx="2"><title>Hareket sensörü MPU6050 (sağ iç duvar, ön)</title></rect>
+<rect class="part g-power" x="80.0" y="206.0" width="32.0" height="52.0" rx="2"><title>Ana anahtar (sağ yan)</title></rect>
+<rect class="part g-power" x="46.4" y="84.0" width="20.0" height="68.0" rx="2"><title>TP4056 şarj (USB-C sağ yandan)</title></rect>
+<rect class="part g-pla outer" x="60.0" y="464.0" width="184.0" height="24.0" rx="2"><title>Ayak (sağ)</title></rect>
+<rect class="part g-pla outer" x="92.0" y="320.0" width="136.0" height="140.0" rx="2"><title>Bacak (sağ)</title></rect>
+<rect class="part g-servo" x="103.0" y="352.4" width="114.0" height="91.2" rx="2"><title>Bilek servosu MG90S (sağ)</title></rect>
+<rect class="part g-servo" x="106.4" y="241.6" width="91.2" height="72.0" rx="2"><title>Kalça servosu MG90S (sağ)</title></rect>
+<rect class="part g-power" x="28.0" y="50.4" width="264.0" height="12.0" rx="2"><title>Güneş paneli (şapka, 3 mm ayaklar üstünde)</title></rect>
+<rect class="part g-power" x="47.6" y="172.4" width="28.0" height="140.0" rx="2"><title>LiPo 950 mAh (dik, arka duvarda)</title></rect>
+<rect class="part g-power" x="80.0" y="208.0" width="136.0" height="104.0" rx="2"><title>Pertinaks 22×34, 22 pin, 1000 µF, fişler</title></rect>
+<rect class="part g-brain" x="139.2" y="84.8" width="101.6" height="19.2" rx="2"><title>ESP32-S3 kartı (pinler aşağıda)</title></rect>
+<rect class="part g-wire" x="136.4" y="104.0" width="16.0" height="96.0" rx="2"><title>ESP32 kabloları (J1, arka sıra)</title></rect>
+<rect class="part g-wire" x="227.6" y="104.0" width="16.0" height="96.0" rx="2"><title>ESP32 kabloları (J3, ön sıra)</title></rect>
+<rect class="part g-face" x="257.6" y="88.4" width="16.0" height="111.2" rx="2"><title>OLED ekran (yüz, pinleri altta)</title></rect>
+<rect class="part g-power" x="46.4" y="108.0" width="28.0" height="28.0" rx="2"><title>Panel anahtarı (arka)</title></rect>
+<rect class="part g-opt" x="228.4" y="266.8" width="44.0" height="44.0" rx="2"><title>Kenar sensörü VL53L0X (ön alt pahın arkası, 45° aşağı)</title></rect>
+<rect class="part g-servo" x="106.4" y="241.6" width="91.2" height="72.0" rx="2"><title>Kalça servosu MG90S (sol)</title></rect>
+<rect class="part g-pla outer" x="60.0" y="464.0" width="184.0" height="24.0" rx="2"><title>Ayak (sol)</title></rect>
+<rect class="part g-pla outer" x="92.0" y="320.0" width="136.0" height="140.0" rx="2"><title>Bacak (sol)</title></rect>
+<rect class="part g-servo" x="103.0" y="352.4" width="114.0" height="91.2" rx="2"><title>Bilek servosu MG90S (sol)</title></rect>
+<rect class="part g-power" x="46.4" y="84.0" width="32.0" height="72.0" rx="2"><title>5 V modülü</title></rect>
+<rect class="part g-sound" x="261.6" y="172.0" width="12.0" height="56.0" rx="2"><title>Mikrofon INMP441</title></rect>
+<rect class="part g-sound" x="128.0" y="176.0" width="80.0" height="120.0" rx="2"><title>Hoparlör (sol yan, kulak)</title></rect>
+<rect class="part g-sound" x="54.0" y="160.0" width="72.0" height="76.0" rx="2"><title>Amfi MAX98357</title></rect>
+<line class="beam" x1="272.4" y1="288.8" x2="471.6" y2="488.0"/>
+<circle class="beam-dot" cx="471.6" cy="488.0" r="5"/>
+<text class="lbl" x="471.6" y="474.0" text-anchor="middle">baktığı nokta</text>
+<text class="lbl" x="286.4" y="294.8">45°</text>
+<g class="badge"><circle cx="120.0" cy="292.0" r="11"/><text x="120.0" y="296.5" text-anchor="middle">1</text></g>
+<g class="badge"><circle cx="176.0" cy="272.0" r="11"/><text x="176.0" y="276.5" text-anchor="middle">3</text></g>
+<g class="badge"><circle cx="60.0" cy="268.0" r="11"/><text x="60.0" y="272.5" text-anchor="middle">4</text></g>
+<g class="badge"><circle cx="190.0" cy="94.4" r="11"/><text x="190.0" y="98.9" text-anchor="middle">5</text></g>
+<g class="badge"><circle cx="235.6" cy="152.0" r="11"/><text x="235.6" y="156.5" text-anchor="middle">6</text></g>
+<g class="badge"><circle cx="256.0" cy="120.0" r="11"/><text x="256.0" y="124.5" text-anchor="middle">7</text></g>
+<g class="badge"><circle cx="148.0" cy="224.0" r="11"/><text x="148.0" y="228.5" text-anchor="middle">8</text></g>
+<g class="badge"><circle cx="92.0" cy="184.0" r="11"/><text x="92.0" y="188.5" text-anchor="middle">9</text></g>
+<g class="badge"><circle cx="256.0" cy="200.0" r="11"/><text x="256.0" y="204.5" text-anchor="middle">10</text></g>
+<g class="badge"><circle cx="60.0" cy="92.0" r="11"/><text x="60.0" y="96.5" text-anchor="middle">11</text></g>
+<g class="badge"><circle cx="60.0" cy="144.0" r="11"/><text x="60.0" y="148.5" text-anchor="middle">12</text></g>
+<g class="badge"><circle cx="96.0" cy="240.0" r="11"/><text x="96.0" y="244.5" text-anchor="middle">13</text></g>
+<g class="badge"><circle cx="60.0" cy="120.0" r="11"/><text x="60.0" y="124.5" text-anchor="middle">14</text></g>
+<g class="badge"><circle cx="250.4" cy="288.8" r="11"/><text x="250.4" y="293.3" text-anchor="middle">15</text></g>
+<g class="badge"><circle cx="192.0" cy="152.0" r="11"/><text x="192.0" y="156.5" text-anchor="middle">16</text></g>
+<g class="badge"><circle cx="104.0" cy="96.0" r="11"/><text x="104.0" y="100.5" text-anchor="middle">17</text></g>
+<text class="cap" x="290" y="510" text-anchor="middle">yandan bakış · arka ← → ön</text>
+</svg></div>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>No</th><th>Parça</th><th>Yeri</th><th>Ölçü (mm)</th><th style="text-align:right">Ağırlık</th></tr></thead>
+        <tbody id="rows">
+<tr><td class="no">1</td><td>Kalça servosu MG90S (sol)</td><td>Gövde tabanı, sol. Mili tabandan aşağı bacağa iner.</td><td class="m">12.2 × 22.8 × 18</td><td class="num">13.9 g</td></tr>
+<tr><td class="no">2</td><td>Kalça servosu MG90S (sağ)</td><td>Gövde tabanı, sağ. Mili tabandan aşağı bacağa iner.</td><td class="m">12.2 × 22.8 × 18</td><td class="num">13.9 g</td></tr>
+<tr><td class="no">3</td><td>Pertinaks 22×34, 22 pin, 1000 µF, fişler</td><td>Tabanın ortası, iki kalça servosunun arası. Servo fişleri ve sensörlerin güç pinleri burada.</td><td class="m">22 × 34 × 26</td><td class="num">6 g</td></tr>
+<tr><td class="no">4</td><td>LiPo 950 mAh (dik, arka duvarda)</td><td>Arka duvarın altı, dik duruyor. Ağırlık aşağıda kalsın diye en altta.</td><td class="m">65 × 7 × 35</td><td class="num">28.45 g</td></tr>
+<tr><td class="no">5</td><td>ESP32-S3 kartı (pinler aşağıda)</td><td>Üst katta yatay, pinleri aşağı bakıyor. Programlama USB'si sağ duvardaki delikte, kartın üstü ile tavan arası 1,6 mm.</td><td class="m">69 × 25.4 × 4.8</td><td class="num">12 g</td></tr>
+<tr><td class="no">6</td><td>ESP32 kabloları (J3, ön sıra)</td><td>Kartın altında iki sıra kablo; kalça servolarının ve plaketin üstünde kalıyor.</td><td class="m">58 × 4 × 24</td><td class="num">3 g</td></tr>
+<tr><td class="no">7</td><td>OLED ekran (yüz, pinleri altta)</td><td>Ön yüzün ortası, yüz penceresinin arkası. Baş aşağı takılı, pinleri altta; görüntü yazılımla çevrilir.</td><td class="m">27.3 × 4 × 27.8</td><td class="num">3 g</td></tr>
+<tr><td class="no">8</td><td>Hoparlör (sol yan, kulak)</td><td>Sol yan duvar, kulak ızgarasının arkası. Arkası kapalı küçük yuva.</td><td class="m">5 × 20 × 30</td><td class="num">5 g</td></tr>
+<tr><td class="no">9</td><td>Amfi MAX98357</td><td>Sol yan duvarın arka kısmı, pilin üstünde; hoparlöre kısa kablo.</td><td class="m">3 × 18 × 19</td><td class="num">3 g</td></tr>
+<tr><td class="no">10</td><td>Mikrofon INMP441</td><td>Ön duvarın sol alt kısmı; ses deliği ön yüzde. Fişleri ESP32 kartına değmesin diye aşağıda.</td><td class="m">14 × 3 × 14</td><td class="num">1.5 g</td></tr>
+<tr><td class="no">11</td><td>TP4056 şarj (USB-C sağ yandan)</td><td>Arka duvarın üst sağı, pilden 5 mm yukarıda. USB-C şarj soketi sağ yandan dışarı bakar; çipli yüzü içe dönük, arkasında havalandırma.</td><td class="m">28 × 5 × 17</td><td class="num">2 g</td></tr>
+<tr><td class="no">12</td><td>5 V modülü</td><td>Arka duvarın üst solu.</td><td class="m">26 × 8 × 18</td><td class="num">4.5 g</td></tr>
+<tr><td class="no">13</td><td>Ana anahtar (sağ yan)</td><td>Sağ yan duvarın alt arkası. Kolu dışarıda.</td><td class="m">10 × 8 × 13</td><td class="num">5 g</td></tr>
+<tr><td class="no">14</td><td>Panel anahtarı (arka)</td><td>Arka duvarın üst ortası, şarj modülü ile 5 V modülünün arası. Panelin kablosu hemen üstündeki delikten iner.</td><td class="m">6 × 7 × 7</td><td class="num">0.8 g</td></tr>
+<tr><td class="no">15</td><td>Kenar sensörü VL53L0X (ön alt pahın arkası, 45° aşağı)</td><td>Ön alt köşedeki eğik yüzeyin (pah) arkasında, 45° aşağı bakıyor. Pinleri alt kenarda, fişleri plakete değmesin diye. Dışarıdan sadece küçük koyu bir pencere görünür.</td><td class="m">25 × 11 × 11</td><td class="num">2 g</td></tr>
+<tr><td class="no">16</td><td>Hareket sensörü MPU6050 (sağ iç duvar, ön)</td><td>Sağ iç duvarın ön kısmı, ESP32'nin USB ucunun altında. Fişleri kartın iki kablo sırası arasından geçer.</td><td class="m">3 × 16 × 21</td><td class="num">2.1 g</td></tr>
+<tr><td class="no">17</td><td>Dokunma sensörü TTP223 (sağ yan, üst orta)</td><td>Sağ yan duvarın üst ortası, içten duvara yapışık. Dışarıda işaretli yere dokununca 1 mm duvarın içinden algılar.</td><td class="m">2 × 16 × 29</td><td class="num">1.2 g</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="yer">
+    <h2>Tepede panel varken yer var mı</h2>
+    <div class="two">
+      <div class="verdict">
+        <b>Var; küçülen gövdede de sığıyor</b>
+        <span>Gövdenin içi ≈244 cm³. Parçalar, kabloların kapladığı yerle birlikte ≈85 cm³, yani yaklaşık %35'i. Panel gövdenin dışında, ayakların üstünde duruyor; içeriden yer almıyor. Panelin kablosu arka üstteki delikten doğrudan panel anahtarına iner. Çakışma kontrolü bu sefer modüllerin pinlerine takılan fişlerle birlikte yapıldı: çakışan yok.</span>
+      </div>
+      <div class="note">
+        <h3>Sıkışık noktalar</h3>
+        <ul>
+          <li><b>ESP32 kartı:</b> 69 mm, iç genişlik 73 mm. Her iki yanda ≈2 mm pay var. Kartın üstü ile tavan arası 1,6 mm; kart iki kızakta durur.</li>
+          <li><b>Kart kabloları:</b> fişler pinlerden ≈16 mm aşağı iniyor. Hareket sensörünün fişleri iki kablo sırasının arasından geçecek yerde.</li>
+          <li><b>Ekran ve mikrofon:</b> ekranın pinleri altta, mikrofon aşağıda. Böyle olmasaydı fişleri ESP32 kartına çarpıyordu.</li>
+          <li><b>Şarj modülü:</b> pilin 5 mm üstünde. Şarjda ısınacağı için pile değmemesi gerekiyor.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="kenar">
+    <h2>Kenar sensörü nereden bakacak</h2>
+    <div class="two">
+      <div class="tbl small">
+        <table>
+          <thead><tr><th>Sensör</th><th>Gördüğü mesafe</th><th>Nereye konur</th></tr></thead>
+          <tbody>
+            <tr><td>VL53L0X (lazer)</td><td>≈3 cm – 2 m</td><td>Gövdenin ön alt köşesindeki pahın arkasında, 50 mm yükseklikte, 45° aşağı. Ayak ucunun ≈51 mm önündeki masayı görür.</td></tr>
+            <tr><td>TCRT5000 (kızılötesi)</td><td>≈1–15 mm</td><td>Gövdeden masayı göremez (42 mm yüksekte). Sadece ayak ucuna konabilir; kablosu hareket eden bilekten geçer, ayak yatınca okuma bozulur.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tbl small">
+        <table>
+          <thead><tr><th>Durum</th><th>Sensörün okuduğu</th><th>Robot ne yapar</th></tr></thead>
+          <tbody>
+            <tr><td>Düz masada</td><td>≈68 mm</td><td>yürür</td></tr>
+            <tr><td>Bir ayağa yatmışken (25°)</td><td>≈75 mm</td><td>yürür</td></tr>
+            <tr><td>Masa kenarı</td><td>100 mm'den fazla</td><td>hemen durur, geri adım atar</td></tr>
+            <tr><td>Okuma gelmiyor</td><td>—</td><td>güvenlik için durur</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="verdict">
+      <b>Kenarı ≈3 adım önceden görüyor</b>
+      <span>Bir adım ≈15 mm, sensör ayak ucunun ≈51 mm önüne bakıyor. Robot kenarı gördüğünde en fazla bir adım daha atar. Sensör pil hattından beslenir. Pil iyice azalmışken servoların kalkış anında bir an kapanabilir; okuma gelmeyince robot durduğu için bu güvenli. Mesafe PWM pininden okunuyor (GPIO39). Cam masada lazer camdan geçer, robot kenar sanıp yürümez.</span>
+    </div>
+  </section>
+
+  <section id="denge">
+    <h2>Ağırlık merkezi ve yürüyüş</h2>
+    <p class="sub">Servonun gücünün hızla nasıl düştüğü de hesaba katıldı: servo ne kadar hızlı dönerse o kadar az kuvvet verir. Gövde bir ayağın üstüne yatırılırken her milisaniye hesaplandı.</p>
+    <div class="two">
+      <div class="note">
+        <h3>Yerleşimden çıkan değerler</h3>
+        <ul>
+          <li><b>Ağırlık:</b> ≈225 g. Gövde kabuğu tutucularıyla ≈39 g.</li>
+          <li><b>Ağırlık merkezi:</b> masadan 61 mm yukarıda, ortadan 3,5 mm arkada.</li>
+          <li><b>Ağırlığı bir ayağa almak:</b> gövde ≈25° yatıyor. Servo bunu en hızlı 0,13 sn'de yapabilir.</li>
+          <li><b>Havadaki ayak:</b> masadan ≈13 mm kalkıyor; kablo ve halı kenarı gibi küçük engellerin üstünden geçer.</li>
+          <li><b>Devrilme:</b> iki ayaktayken öne 22°, arkaya 19°, yana 30° itilince devrilir. Tek ayaktayken yana 13°.</li>
+          <li><b>Kayma:</b> ileri adımda sürtünme rahat yetiyor. Dönerken PLA taban sınıra yakın; tabana kaydırmaz bant yapıştırılınca 2,8 kat pay olur.</li>
+          <li><b>Kalça servosu:</b> gövdeyi döndürmek için gücünün sadece %5'ini kullanıyor.</li>
+        </ul>
+      </div>
+      <div class="tbl small">
+        <table>
+          <thead><tr><th>Ağırlığı bir ayağa aktarma süresi</th><th>Pil dolu (≈3,4 V)</th><th>Pil azken (≈3,0 V)</th></tr></thead>
+          <tbody>
+            <tr><td>0,5 sn · yavaş yürüyüş</td><td>2,3×</td><td>2,0×</td></tr>
+            <tr><td>0,4 sn · normal yürüyüş</td><td>2,1×</td><td>1,8×</td></tr>
+            <tr><td>0,3 sn · hızlı, dans</td><td>1,6×</td><td>1,4×</td></tr>
+            <tr><td>0,25 sn · kullanılmayacak</td><td>1,3×</td><td>1,1×</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="sub">Servo, gücünün yarısından fazla zorlanırsa ısınır ve titrer; bu yüzden hedef en az 2×. Normal yürüyüşte ağırlık aktarma 0,4 sn, pil azalınca 0,5 sn olacak. Böylece robot saniyede yaklaşık bir adım atar.</p>
+  </section>
+
+<footer>Prototip taslağı, 5. sürüm · 17 Kasım 2026 · Gövde küçültüldü, yerleşim fişlerle birlikte yeniden kontrol edildi, yürüyüş servonun hız-kuvvet eğrisiyle simüle edildi. Ölçüler üretici ve mağaza değerlerinden; parçalar gelince kumpasla ölçüp STL'i bu yerleşime göre çizeceğim.</footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function () {
+  var PARTS = [{"n": "foot_sol", "l": "Ayak (sol)", "g": "pla", "o": false, "c": [-21, -2, 3], "s": [30, 46, 6]}, {"n": "leg_sol", "l": "Bacak (sol)", "g": "pla", "o": false, "c": [-21, 0, 24.5], "s": [18, 34, 35]}, {"n": "ankle_sol", "l": "Bilek servosu MG90S (sol)", "g": "servo", "o": false, "c": [-21, 0, 22.5], "s": [12.2, 28.5, 22.8]}, {"n": "hip_sol", "l": "Kalça servosu MG90S (sol)", "g": "servo", "o": false, "c": [-18, -2, 52.6], "s": [12.2, 22.8, 18]}, {"n": "foot_sağ", "l": "Ayak (sağ)", "g": "pla", "o": false, "c": [21, -2, 3], "s": [30, 46, 6]}, {"n": "leg_sağ", "l": "Bacak (sağ)", "g": "pla", "o": false, "c": [21, 0, 24.5], "s": [18, 34, 35]}, {"n": "ankle_sağ", "l": "Bilek servosu MG90S (sağ)", "g": "servo", "o": false, "c": [21, 0, 22.5], "s": [12.2, 28.5, 22.8]}, {"n": "hip_sağ", "l": "Kalça servosu MG90S (sağ)", "g": "servo", "o": false, "c": [18, -2, 52.6], "s": [12.2, 22.8, 18]}, {"n": "shell", "l": "Gövde kabuğu ve tutucular", "g": "pla", "o": false, "c": [0, 0, 72.7], "s": [75.0, 58.8, 61.4]}, {"n": "panel", "l": "Güneş paneli (şapka, 3 mm ayaklar üstünde)", "g": "power", "o": false, "c": [0, 0, 107.9], "s": [66, 66, 3]}, {"n": "battery", "l": "LiPo 950 mAh (dik, arka duvarda)", "g": "power", "o": false, "c": [0, -24.6, 61.4], "s": [65, 7, 35]}, {"n": "perf", "l": "Pertinaks 22×34, 22 pin, 1000 µF, fişler", "g": "power", "o": false, "c": [0, -3, 57.0], "s": [22, 34, 26]}, {"n": "esp", "l": "ESP32-S3 kartı (pinler aşağıda)", "g": "brain", "o": false, "c": [0, 7.5, 98.4], "s": [69, 25.4, 4.8]}, {"n": "esp_jump_b", "l": "ESP32 kabloları (J1, arka sıra)", "g": "wire", "o": false, "c": [0, -3.9, 84.0], "s": [58, 4, 24]}, {"n": "esp_jump_f", "l": "ESP32 kabloları (J3, ön sıra)", "g": "wire", "o": false, "c": [0, 18.9, 84.0], "s": [58, 4, 24]}, {"n": "oled", "l": "OLED ekran (yüz, pinleri altta)", "g": "face", "o": false, "c": [0, 26.4, 86.0], "s": [27.3, 4, 27.8]}, {"n": "speaker", "l": "Hoparlör (sol yan, kulak)", "g": "sound", "o": false, "c": [-34.0, 2, 63], "s": [5, 20, 30]}, {"n": "amp", "l": "Amfi MAX98357", "g": "sound", "o": false, "c": [-35.0, -17.5, 72.5], "s": [3, 18, 19]}, {"n": "mic", "l": "Mikrofon INMP441", "g": "sound", "o": false, "c": [-27, 26.9, 72.0], "s": [14, 3, 14]}, {"n": "tp4056", "l": "TP4056 şarj (USB-C sağ yandan)", "g": "power", "o": false, "c": [22.5, -25.9, 92.5], "s": [28, 5, 17]}, {"n": "boost", "l": "5 V modülü", "g": "power", "o": false, "c": [-22, -24.4, 92], "s": [26, 8, 18]}, {"n": "sw_main", "l": "Ana anahtar (sağ yan)", "g": "power", "o": false, "c": [31.5, -16, 64], "s": [10, 8, 13]}, {"n": "sw_panel", "l": "Panel anahtarı (arka)", "g": "power", "o": false, "c": [0, -24.9, 91.5], "s": [6, 7, 7]}, {"n": "tof", "l": "Kenar sensörü VL53L0X (ön alt pahın arkası, 45° aşağı)", "g": "opt", "o": false, "c": [0, 22.6, 49.8], "s": [25, 11, 11]}, {"n": "imu", "l": "Hareket sensörü MPU6050 (sağ iç duvar, ön)", "g": "opt", "o": false, "c": [35.0, 8, 84.5], "s": [3, 16, 21]}, {"n": "touch", "l": "Dokunma sensörü TTP223 (sağ yan, üst orta)", "g": "opt", "o": false, "c": [35.5, -14, 87.5], "s": [2, 16, 29]}];
+  var viewer = document.getElementById('viewer');
+  var fallback = document.getElementById('fallback');
+  if (!window.THREE || !THREE.OrbitControls) { fallback.textContent = '3 boyutlu model yüklenemedi. Aşağıdaki çizimler aynı yerleşimi gösteriyor.'; return; }
+  var renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch (e) { fallback.textContent = 'Bu cihazda 3 boyutlu görüntü açılamadı. Aşağıdaki çizimler aynı yerleşimi gösteriyor.'; return; }
+  fallback.remove();
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  viewer.appendChild(renderer.domElement);
+  var scene = new THREE.Scene();
+  function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function applyBg() { scene.background = new THREE.Color(cssVar('--viewer') || '#E8EDE6'); }
+  applyBg();
+  var camera = new THREE.PerspectiveCamera(32, 1, 1, 3000);
+  var START = new THREE.Vector3(190, 150, 260);
+  camera.position.copy(START);
+  var controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.target.set(0, 58, 0);
+  controls.enableDamping = true;
+  controls.minDistance = 120; controls.maxDistance = 700;
+  controls.update();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 0.85));
+  var dl = new THREE.DirectionalLight(0xffffff, 0.6); dl.position.set(120, 260, 180); scene.add(dl);
+  var grid = new THREE.GridHelper(300, 30, 0x889988, 0xb8c2bb); grid.material.opacity = 0.45; grid.material.transparent = true; scene.add(grid);
+
+  var COL = { pla: 0xB9C1BA, servo: 0x3D6FB6, power: 0xD9534F, brain: 0x2E9E6A, wire: 0xB04AC0, face: 0x2A3330, sound: 0xE59A2F, opt: 0x19A8B8 };
+  var meshes = {}; var optMeshes = []; var shellGroup = new THREE.Group(); scene.add(shellGroup);
+  PARTS.forEach(function (p) {
+    // data: x left/right, y back/front, z up  ->  three: x, y(up)=z, z(front)=y
+    var geo = new THREE.BoxGeometry(p.s[0], p.s[2], p.s[1]);
+    var mat;
+    if (p.n === 'shell') {
+      // side profile (y, z) with a 14 mm chamfer at the front-bottom edge, extruded across the width
+      var y0 = p.c[1] - p.s[1] / 2, y1 = p.c[1] + p.s[1] / 2, z0 = p.c[2] - p.s[2] / 2, z1 = p.c[2] + p.s[2] / 2;
+      var sh = new THREE.Shape();
+      sh.moveTo(y0, z0); sh.lineTo(y1 - 14, z0); sh.lineTo(y1, z0 + 14); sh.lineTo(y1, z1); sh.lineTo(y0, z1); sh.lineTo(y0, z0);
+      var eg = new THREE.ExtrudeGeometry(sh, { depth: p.s[0], bevelEnabled: false });
+      mat = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.13, depthWrite: false, side: THREE.DoubleSide });
+      var m = new THREE.Mesh(eg, mat); m.rotation.y = -Math.PI / 2; m.position.x = p.s[0] / 2; shellGroup.add(m);
+      var e = new THREE.LineSegments(new THREE.EdgesGeometry(eg), new THREE.LineBasicMaterial({ color: 0x5c6963 }));
+      e.rotation.y = -Math.PI / 2; e.position.x = p.s[0] / 2; shellGroup.add(e);
+      var win = new THREE.Mesh(new THREE.PlaneGeometry(22, 9), new THREE.MeshBasicMaterial({ color: 0x111614, side: THREE.DoubleSide }));
+      win.rotation.x = Math.PI / 4; win.position.set(0, z0 + 7.2, y1 - 6.8); shellGroup.add(win);
+      return;
+    }
+    var color = COL[p.g] || 0xaaaaaa;
+    mat = new THREE.MeshLambertMaterial({ color: color, transparent: p.g === 'wire', opacity: p.g === 'wire' ? 0.35 : 1 });
+    if (p.n === 'panel') { mat = new THREE.MeshLambertMaterial({ color: 0x24406E }); }
+    var mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(p.c[0], p.c[2], p.c[1]);
+    var edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0x1b221e, transparent: true, opacity: 0.35 }));
+    mesh.add(edges);
+    scene.add(mesh);
+    meshes[p.n] = mesh;
+    if (p.g === 'opt') optMeshes.push(mesh);
+  });
+  // edge-sensor beam: from front-bottom sensor down 45 degrees to the table
+  var tof = PARTS.filter(function (p) { return p.n === 'tof'; })[0];
+  var beam = new THREE.Group(); scene.add(beam);
+  if (tof) {
+    var sy = tof.c[1] + tof.s[1] / 2, sz = tof.c[2];
+    var pts = [new THREE.Vector3(0, sz, sy), new THREE.Vector3(0, 0.5, sy + sz)];
+    var line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: 0x19A8B8, dashSize: 5, gapSize: 4 }));
+    line.computeLineDistances(); beam.add(line);
+    var dot = new THREE.Mesh(new THREE.CircleGeometry(5, 24), new THREE.MeshBasicMaterial({ color: 0x19A8B8 }));
+    dot.rotation.x = -Math.PI / 2; dot.position.set(0, 0.6, sy + sz); beam.add(dot);
+  }
+
+  function resize() {
+    var w = viewer.clientWidth, h = viewer.clientHeight;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  }
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(viewer); else window.addEventListener('resize', resize);
+  resize();
+  function loop() { controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop); }
+  loop();
+
+  document.getElementById('tShell').addEventListener('change', function (e) { shellGroup.visible = e.target.checked; });
+  document.getElementById('tOpt').addEventListener('change', function (e) { optMeshes.forEach(function (m) { m.visible = e.target.checked; }); beam.visible = e.target.checked && document.getElementById('tBeam').checked; });
+  document.getElementById('tBeam').addEventListener('change', function (e) { beam.visible = e.target.checked && document.getElementById('tOpt').checked; });
+  document.getElementById('reset').addEventListener('click', function () { camera.position.copy(START); controls.target.set(0, 58, 0); controls.update(); });
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+  if (mq.addEventListener) mq.addEventListener('change', applyBg);
+  new MutationObserver(applyBg).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // highlight a part when its table row is hovered
+  var rows = document.querySelectorAll('#rows tr');
+  var nameByIndex = ["hip_sol", "hip_sağ", "perf", "battery", "esp", "esp_jump_f", "oled", "speaker", "amp", "mic", "tp4056", "boost", "sw_main", "sw_panel", "tof", "imu", "touch"];
+  rows.forEach(function (tr, i) {
+    var n = nameByIndex[i]; tr.setAttribute('data-part', n); tr.tabIndex = 0;
+    function on() { var m = meshes[n]; if (m && m.material.emissive) m.material.emissive.setHex(0x665500); if (n === 'esp_jump_f' && meshes.esp_jump_b) meshes.esp_jump_b.material.emissive.setHex(0x665500); }
+    function off() { var m = meshes[n]; if (m && m.material.emissive) m.material.emissive.setHex(0x000000); if (n === 'esp_jump_f' && meshes.esp_jump_b) meshes.esp_jump_b.material.emissive.setHex(0x000000); }
+    tr.addEventListener('mouseenter', on); tr.addEventListener('mouseleave', off);
+    tr.addEventListener('focus', on); tr.addEventListener('blur', off);
+  });
+})();
+</script>

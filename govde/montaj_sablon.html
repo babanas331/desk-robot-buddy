@@ -1,0 +1,263 @@
+<title>Masa Robotu Montaj Rehberi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Layout: workbench sheet; 3D stage on the left, the current step card on the right, numbered step list below */
+:root {
+  --bg: #F3F5F1; --panel: #FFFFFF; --ink: #18201C; --muted: #56635C; --line: #D6DDD7;
+  --accent: #0E6B53; --accent-ink: #FFFFFF; --viewer: #E8EDE6; --hl: #E8B230;
+  --ok: #1E7F49; --ok-bg: #E2F2E8; --wait: #6B5A2E; --wait-bg: #F1EBDA;
+  --font-head: "Barlow Semi Condensed", "Arial Narrow", Arial, sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101412; --panel: #171D1A; --ink: #E5ECE7; --muted: #9AA8A0; --line: #2B3430;
+    --accent: #43C29A; --accent-ink: #0C1411; --viewer: #1B2320; --hl: #F2C14E;
+    --ok: #5BD394; --ok-bg: #15301F; --wait: #E2CF97; --wait-bg: #2E2816; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101412; --panel: #171D1A; --ink: #E5ECE7; --muted: #9AA8A0; --line: #2B3430;
+  --accent: #43C29A; --accent-ink: #0C1411; --viewer: #1B2320; --hl: #F2C14E;
+  --ok: #5BD394; --ok-bg: #15301F; --wait: #E2CF97; --wait-bg: #2E2816; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font: 400 16px/1.55 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 48px;
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 24px; }
+.wrap > * { min-width: 0; }
+h1, h2, h3 { font-family: var(--font-head); margin: 0; line-height: 1.1; text-wrap: balance; }
+h1 { font-size: clamp(30px, 5.5vw, 44px); }
+p { margin: 0; }
+header { display: grid; gap: 10px; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); font-size: 17px; max-width: 70ch; }
+.stage { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+@media (max-width: 860px) { .stage { grid-template-columns: 1fr; } }
+.viewer { position: relative; background: var(--viewer); border: 1px solid var(--line); border-radius: 8px; height: min(68vh, 600px); min-height: 340px; overflow: hidden; }
+@media (max-width: 860px) { .viewer { height: 52vh; } }
+.viewer canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.viewer .fallback { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); padding: 24px; text-align: center; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px 18px 16px; display: grid; gap: 12px; align-content: start; }
+.count { font: 600 13px/1 var(--font-mono); color: var(--muted); letter-spacing: 0.6px; text-transform: uppercase; }
+.card h2 { font-size: 30px; }
+.chip { font: 600 12px/1.3 var(--font-mono); padding: 5px 8px; border-radius: 4px; width: fit-content; }
+.chip.yes { color: var(--ok); background: var(--ok-bg); }
+.chip.no { color: var(--wait); background: var(--wait-bg); }
+.card ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+button { font: 600 15px var(--font-body); border-radius: 6px; padding: 9px 14px; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button:disabled { opacity: 0.45; cursor: default; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hint { color: var(--muted); font-size: 14px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.steps button { width: 100%; text-align: left; display: grid; grid-template-columns: 30px 1fr; gap: 8px; align-items: center; font-weight: 400; padding: 8px 10px; }
+.steps button b { font: 700 15px var(--font-mono); color: var(--accent); }
+.steps button .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); margin-left: 6px; vertical-align: middle; }
+.steps button[aria-current="step"] { border-color: var(--accent); background: var(--ok-bg); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--muted); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+footer a { color: var(--accent); }
+</style>
+
+<main class="wrap">
+  <header>
+    <p class="eyebrow">ESP32-S3 · iki ayaklı masa robotu · montaj</p>
+    <h1>Masa Robotu Montaj Rehberi</h1>
+    <p class="lead">Her adımda takılacak parça yerine kayarak gelir ve sarı parlar. Model basılan parçaların kendisi; kartlar gerçek ölçüleriyle duruyor. Yeşil noktalı adımlardaki parçalar şu an elinde, onların provasını hemen yapabilirsin.</p>
+  </header>
+
+  <section class="stage" aria-label="Montaj adımı">
+    <div class="viewer" id="viewer"><div class="fallback" id="fallback">3 boyutlu model yükleniyor.</div></div>
+    <div class="card" aria-live="polite">
+      <p class="count" id="count">Genel bakış</p>
+      <h2 id="title">Bütün parçalar yerinde</h2>
+      <span class="chip yes" id="chip" hidden></span>
+      <ul id="text"></ul>
+      <div class="nav">
+        <button type="button" id="prev">Önceki</button>
+        <button type="button" id="replay">Tekrar oynat</button>
+        <button type="button" class="primary" id="next">Sonraki</button>
+      </div>
+      <p class="hint">Klavyede sol ve sağ ok tuşlarıyla da geçebilirsin.</p>
+    </div>
+  </section>
+
+  <div class="legend">
+    <span><i style="background:#E3E6E1;border:1px solid var(--line)"></i>basılan parçalar</span>
+    <span><i style="background:#3D6FB6"></i>servolar</span>
+    <span><i style="background:#D9534F"></i>pil, şarj, anahtarlar</span>
+    <span><i style="background:#2E9E6A"></i>ESP32</span>
+    <span><i style="background:#E59A2F"></i>ses</span>
+    <span><i style="background:#19A8B8"></i>sensörler</span>
+    <span><i style="background:var(--hl)"></i>bu adımda takılan</span>
+  </div>
+
+  <section aria-label="Bütün adımlar">
+    <ol class="steps" id="steps"></ol>
+  </section>
+
+  <footer>Montaj sırası <a href="#">bağlantı planındaki</a> takma sırasıyla aynı; ölçüler ve iç yerleşim <a href="#">prototip sayfasında</a>. Servo ve kart ölçüleri üretici değerlerinden; parçalar gelince provayla doğrulanacak.</footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function () {
+  var OBJS = %%OBJS%%;
+  var STEPS = %%STEPS%%;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $ = function (id) { return document.getElementById(id); };
+  var cur = 0;
+
+  // ---- adım listesi ve kart (3B açılmasa da çalışır)
+  var list = $('steps');
+  STEPS.forEach(function (s, i) {
+    var li = document.createElement('li');
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'adim' + i;
+    b.innerHTML = '<b>' + (i === 0 ? '·' : i) + '</b><span>' + s.t + (s.hk === 'yes' ? '<span class="dot" title="elinde var"></span>' : '') + '</span>';
+    b.addEventListener('click', function () { go(i); });
+    li.appendChild(b); list.appendChild(li);
+  });
+  function card(i) {
+    var s = STEPS[i];
+    $('count').textContent = i === 0 ? 'Genel bakış' : 'Adım ' + i + ' / ' + (STEPS.length - 1);
+    $('title').textContent = s.t;
+    var chip = $('chip'); chip.hidden = i === 0; chip.textContent = s.h; chip.className = 'chip ' + s.hk;
+    var ul = $('text'); ul.innerHTML = '';
+    s.p.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+    $('prev').disabled = i === 0; $('next').disabled = i === STEPS.length - 1;
+    $('replay').disabled = i === 0;
+    list.querySelectorAll('button').forEach(function (b, k) { if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+  }
+
+  // ---- 3B sahne
+  var scene3d = null;
+  if (window.THREE && THREE.OrbitControls) {
+    try { scene3d = build(); } catch (e) { scene3d = null; }
+  }
+  if (!scene3d) $('fallback').textContent = '3 boyutlu model bu cihazda açılamadı; adımların yazısı aşağıda.';
+
+  function build() {
+    var viewer = $('viewer');
+    var renderer = new THREE.WebGLRenderer({ antialias: true });
+    $('fallback').remove();
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.localClippingEnabled = true;
+    viewer.appendChild(renderer.domElement);
+    var scene = new THREE.Scene();
+    function bg() { scene.background = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--viewer').trim() || '#E8EDE6'); }
+    bg();
+    var mq = window.matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', bg);
+    new MutationObserver(bg).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    var camera = new THREE.PerspectiveCamera(30, 1, 1, 3000);
+    var controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.minDistance = 90; controls.maxDistance = 800;
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 0.8));
+    var dl = new THREE.DirectionalLight(0xffffff, 0.55); dl.position.set(-120, 260, 200); scene.add(dl);
+    var grid = new THREE.GridHelper(320, 32, 0x889988, 0xb8c2bb); grid.material.opacity = 0.45; grid.material.transparent = true; scene.add(grid);
+    var cut = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0);
+    var items = {};
+    OBJS.forEach(function (o) {
+      var gi = new THREE.BufferGeometry();
+      gi.setAttribute('position', new THREE.Float32BufferAttribute(o.v, 3)); gi.setIndex(o.f);
+      var g = gi.toNonIndexed(); g.computeVertexNormals();
+      var mat = new THREE.MeshLambertMaterial({ color: o.c, side: THREE.DoubleSide });
+      if (o.n.indexOf('esp_pin_row') === 0) { mat.transparent = true; mat.opacity = 0.45; }
+      var grp = new THREE.Group(); grp.add(new THREE.Mesh(g, mat));
+      var emat = null;
+      if (o.p || o.n === 'panel') {
+        emat = new THREE.LineBasicMaterial({ color: 0x4f5b55, transparent: true, opacity: 0.5 });
+        grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(gi, 30), emat));
+      }
+      scene.add(grp);
+      (items[o.n] = items[o.n] || []).push({ g: grp, mat: mat, emat: emat });
+    });
+    var stepOf = {}; STEPS.forEach(function (s, i) { s.parts.forEach(function (n) { stepOf[n] = i; }); });
+    function v3(p) { return new THREE.Vector3(-p[0], p[2], p[1]); }
+    function resize() { var w = viewer.clientWidth, h = viewer.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(viewer); else window.addEventListener('resize', resize);
+    resize();
+
+    var anim = null, camAnim = null;
+    function setShell(mode, i) {
+      ['govde', 'kapak'].forEach(function (n) {
+        (items[n] || []).forEach(function (it) {
+          var glass = mode === 'glass' && i > 0, c = mode === 'cut';
+          [it.mat, it.emat].forEach(function (m) {
+            if (!m) return;
+            m.transparent = glass; m.opacity = glass ? (m.isLineBasicMaterial ? 0.35 : 0.2) : (m.isLineBasicMaterial ? 0.5 : 1);
+            m.depthWrite = !glass; m.clippingPlanes = c ? [cut] : []; m.needsUpdate = true;
+          });
+        });
+      });
+    }
+    function show(i, replay) {
+      var s = STEPS[i];
+      Object.keys(items).forEach(function (n) {
+        var st = n === 'govde' ? 0 : (stepOf[n] === undefined ? 0 : stepOf[n]);
+        var vis = i === 0 || st <= i;
+        if (s.mode === 'open' && n === 'kapak') vis = false;
+        items[n].forEach(function (it) {
+          it.g.visible = vis; it.g.position.set(0, 0, 0);
+          it.mat.emissive.setHex(0x000000);
+        });
+      });
+      setShell(s.mode, i);
+      var moving = [];
+      s.parts.forEach(function (n) { (items[n] || []).forEach(function (it) { it.mat.emissive.setHex(0x8a6200); moving.push(it); }); });
+      var off = v3(s.off);
+      if (moving.length && off.length() > 0 && !reduce) {
+        moving.forEach(function (it) { it.g.position.copy(off); });
+        anim = { t0: performance.now() + 250, d: 1300, items: moving, off: off };
+      } else anim = null;
+      if (!replay) {
+        var p1 = v3(s.cam), t1 = v3(s.tgt);
+        if (reduce) { camera.position.copy(p1); controls.target.copy(t1); camAnim = null; }
+        else camAnim = { t0: performance.now(), d: 900, p0: camera.position.clone(), t0v: controls.target.clone(), p1: p1, t1: t1 };
+      }
+    }
+    var first = STEPS[0];
+    camera.position.copy(v3(first.cam)); controls.target.copy(v3(first.tgt)); controls.update();
+    function ease(x) { return 1 - Math.pow(1 - x, 3); }
+    function loop(now) {
+      if (camAnim) {
+        var k = Math.max(0, Math.min(1, (now - camAnim.t0) / camAnim.d)), e = ease(k);
+        camera.position.lerpVectors(camAnim.p0, camAnim.p1, e); controls.target.lerpVectors(camAnim.t0v, camAnim.t1, e);
+        if (k >= 1) camAnim = null;
+      }
+      if (anim) {
+        var k2 = Math.max(0, Math.min(1, (now - anim.t0) / anim.d)), e2 = ease(k2);
+        anim.items.forEach(function (it) { it.g.position.copy(anim.off).multiplyScalar(1 - e2); });
+        if (k2 >= 1) anim = null;
+      }
+      controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+    return { show: show };
+  }
+
+  function go(i) {
+    cur = Math.max(0, Math.min(STEPS.length - 1, i));
+    card(cur);
+    if (scene3d) scene3d.show(cur, false);
+  }
+  $('prev').addEventListener('click', function () { go(cur - 1); });
+  $('next').addEventListener('click', function () { go(cur + 1); });
+  $('replay').addEventListener('click', function () { if (scene3d) scene3d.show(cur, true); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') go(cur + 1); else if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+  go(0);
+})();
+</script>

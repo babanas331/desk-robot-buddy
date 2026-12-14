@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Robot gövde önizleme</title>
+<style>html,body{margin:0;background:#f4f1ea;font:13px sans-serif}#l{position:absolute;left:10px;top:8px;color:#333}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head><body><div id="l"></div><script>
+const D = %%DATA%%;
+const q = new URLSearchParams(location.hash.slice(1));
+const view = q.get("v") || "on";
+const W = +(q.get("w") || 900), H = +(q.get("h") || 700);
+const r = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
+r.setSize(W, H); r.setClearColor(0xf4f1ea); document.body.appendChild(r.domElement);
+const sc = new THREE.Scene();
+sc.add(new THREE.AmbientLight(0xffffff, 0.55));
+const dl = new THREE.DirectionalLight(0xffffff, 0.75); dl.position.set(120, -160, 260); sc.add(dl);
+const dl2 = new THREE.DirectionalLight(0xffffff, 0.35); dl2.position.set(-150, 120, 80); sc.add(dl2);
+function add(o, cut){
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(o.v, 3));
+  g.setIndex(o.f); g.computeVertexNormals();
+  const mat = new THREE.MeshLambertMaterial({color: o.c, transparent: o.o < 1, opacity: o.o, side: THREE.DoubleSide});
+  if (cut) mat.clippingPlanes = cut;
+  const m = new THREE.Mesh(g, mat); sc.add(m); return m;
+}
+let set = D.robot, cut = null, extra = [];
+if (view === "kesit") { cut = [new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0.0)]; r.localClippingEnabled = true; extra = D.ic; }
+if (view === "ic") { set = D.robot.filter((o, i) => i !== 1 && i < D.robot.length - 1); extra = D.ic; }
+if (view === "baski") set = D.baski;
+set.forEach(o => add(o, cut)); extra.forEach(o => add(o, cut));
+const cam = new THREE.PerspectiveCamera(30, W/H, 1, 5000); cam.up.set(0, 0, 1);
+const P = {on: [150, 330, 140, 0, 0, 55], arka: [-170, -300, 170, 0, 0, 55], yan: [360, 30, 70, 0, 0, 55],
+           alt: [120, 160, -160, 0, 0, 30], kesit: [380, 0, 60, 0, 0, 55], ic: [140, 240, 330, 0, 0, 60],
+           baski: [235, -420, 300, 235, 0, 10], usten: [0, 0, 420, 0, 0, 55]};
+const p = P[view]; cam.position.set(p[0], p[1], p[2]); cam.lookAt(p[3], p[4], p[5]);
+r.render(sc, cam);
+document.getElementById("l").textContent = view;
+</script></body></html>

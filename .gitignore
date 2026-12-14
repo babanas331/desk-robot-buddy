@@ -1,0 +1,4 @@
+gizli.h
+build/
+__pycache__/
+*.log
