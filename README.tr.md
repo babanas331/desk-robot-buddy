@@ -3,8 +3,9 @@
 [English](README.md) | **Türkçe**
 
 <p align="center">
-<img src="govde/resim/on.png" height="260"> <img src="govde/resim/ic.png" height="260"> <img src="govde/resim/kenar_sensoru_bant2.png" height="260">
+<img src="docs/robot-front.jpg" height="300"> <img src="docs/robot-sleep.jpg" height="300"> <img src="docs/robot-top.jpg" height="300">
 </p>
+<p align="center"><i>Basılmış gerçek robot: uyanık, uykuda ve üstündeki güneş paneli.</i></p>
 
 <p align="center"><b>Konuşabildiğin, ~230 gramlık, 3D baskı bir masa arkadaşı. Maliyeti bir oyun fiyatı kadar.</b></p>
 
@@ -51,6 +52,10 @@ ESP32-S3'te klasik Bluetooth olmadığı için PS4 kolu ayrı bir ESP32-WROOM ka
 6. **Kumanda:** Robot yerel ağda küçük bir web sayfası açar (`telefon.h`, isteğe bağlı PIN); aynı ağdaki her telefon uygulamasız kullanabilir. PS4 köprüsüyle joystick kontrolü olur.
 
 ## Görseller
+
+| 3D görüntü (ön) | 3D görüntü (iç) |
+|---|---|
+| ![ön](govde/resim/on.png) | ![iç](govde/resim/ic.png) |
 
 | Dış görünüş | Etiketli parçalar |
 |---|---|

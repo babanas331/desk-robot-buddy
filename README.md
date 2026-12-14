@@ -3,8 +3,9 @@
 **English** | [Türkçe](README.tr.md)
 
 <p align="center">
-<img src="govde/resim/on.png" height="260"> <img src="govde/resim/ic.png" height="260"> <img src="govde/resim/kenar_sensoru_bant2.png" height="260">
+<img src="docs/robot-front.jpg" height="300"> <img src="docs/robot-sleep.jpg" height="300"> <img src="docs/robot-top.jpg" height="300">
 </p>
+<p align="center"><i>The real, printed robot: awake, asleep, and the solar panel on top.</i></p>
 
 <p align="center"><b>A ~230 g, 3D-printed robot friend you can talk to, for about the price of a video game.</b></p>
 
@@ -53,6 +54,10 @@ The ESP32-S3 has no Classic Bluetooth, so the PS4 controller connects to a separ
 6. **Control**: the robot serves a small web page on the LAN (`telefon.h`, optional PIN). Any phone on the same network can drive it, with no app needed. The PS4 bridge gives joystick control.
 
 ## Gallery
+
+| 3D render (front) | 3D render (inside) |
+|---|---|
+| ![front](govde/resim/on.png) | ![inside](govde/resim/ic.png) |
 
 | Exterior views | Labelled parts |
 |---|---|
